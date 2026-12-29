@@ -22,5 +22,5 @@ jobs:
           "$r/scripts/extract-libwebp-source.sh" source-inputs/libwebp-1.6.0.tar.gz source-inputs/libwebp-1.6.0
       - name: Compile and test
         run: |
-          application/gradlew -p application compileDevUnitTestKotlin compileDebugAndroidTestKotlin testDebugUnitTest :app:assembleDev -PmjAbi=arm64-v8a --continue --dependency-verification lenient
+          application/gradlew -p application compileDebugAndroidTestKotlin testDebugUnitTest :app:assembleDev -PmjAbi=arm64-v8a --continue --dependency-verification lenient
           ls -l application/src/app/build/outputs/apk/dev/
