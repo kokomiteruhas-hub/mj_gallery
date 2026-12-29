@@ -140,10 +140,6 @@ enum class AppToggle(val key: String, val default: Boolean) {
 }
 
 @Serializable
-
-@Serializable
-
-@Serializable
 enum class DoubleTapZoom(val scale: Float) { FILL(0f), X2(2f), X3(3f), X4(4f) }
 
 @Serializable

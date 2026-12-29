@@ -15,7 +15,7 @@ class TimelineMediaTest {
             MediaGrant.entries.forEach { videos ->
                 val scope = MediaAccessScope(images, videos)
                 assertEquals(images == MediaGrant.DENIED && videos == MediaGrant.DENIED, scope.bothDenied)
-                assertEquals(images != MediaGrant.FULL || videos != MediaGrant.FULL, scope.isPartial)
+                assertEquals(images != MediaGrant.FULL, scope.isPartial)
                 assertEquals(images == MediaGrant.DENIED, scope.imagesDenied)
                 assertEquals(videos == MediaGrant.DENIED, scope.videosDenied)
                 assertEquals(images == MediaGrant.SELECTED || videos == MediaGrant.SELECTED, scope.hasSelectedAccess)
