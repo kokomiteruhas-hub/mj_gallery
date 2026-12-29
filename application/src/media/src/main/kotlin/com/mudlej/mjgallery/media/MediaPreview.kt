@@ -48,7 +48,7 @@ internal const val PREVIEW_ESSENTIAL_PREFETCH_PARALLELISM = PREVIEW_FETCH_DECODE
 internal const val PREVIEW_VIDEO_PARALLELISM = 2
 const val PREVIEW_VIEWPORT_MAX_CANDIDATES = 1_000
 internal const val PREVIEW_VIEWPORT_MAX_VISIBLE_SOURCES = 420
-internal const val PREVIEW_DISK_CACHE_MAX_BYTES = 250L * 1024L * 1024L
+internal const val PREVIEW_DISK_CACHE_MAX_BYTES = 70L * 1024L * 1024L
 
 data class PreviewRequestIdentity(
     val key: MediaKey,

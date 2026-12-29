@@ -49,7 +49,7 @@ class PreviewIdentityTest {
     fun `low ram and ordinary cache percentages remain explicit hard ceilings`() {
         assertEquals(0.30, previewMemoryCachePercent(isLowRamDevice = false))
         assertEquals(0.10, previewMemoryCachePercent(isLowRamDevice = true))
-        assertEquals(250L * 1024L * 1024L, PREVIEW_DISK_CACHE_MAX_BYTES)
+        assertEquals(70L * 1024L * 1024L, PREVIEW_DISK_CACHE_MAX_BYTES)
         assertEquals(4, PREVIEW_FETCH_DECODE_PARALLELISM)
     }
 
