@@ -195,7 +195,7 @@ internal fun AlbumsScreen(
                     modifier = below,
                 )
                 is AlbumsScreenState.PermissionRequired -> MjPermissionState(
-                    MjPermissionScope.IMAGES_AND_VIDEOS,
+                    MjPermissionScope.IMAGES,
                     onRequestAccess,
                     below,
                 )

@@ -4,7 +4,6 @@ import android.content.Context
 import android.net.Uri
 import android.os.Process
 import com.mudlej.mjgallery.domain.media.MediaKey
-import com.mudlej.mjgallery.domain.media.MediaKind
 import com.mudlej.mjgallery.media.contentUri
 import dagger.Binds
 import dagger.Module
@@ -104,7 +103,7 @@ internal class AndroidPrivateShareExporter @Inject constructor(
         val job = currentCoroutineContext().job
         return try {
             val uri = source.key.contentUri()
-            val (extension, mimeType) = if (source.key.kind == MediaKind.VIDEO) video(uri, part) { job.ensureActive() } else image(uri, part)
+            val (extension, mimeType) = image(uri, part)
             arrow.core.Either.Right(PrivateShareCopy(source.key, store.uri(store.publish(part, extension)).toString(), mimeType))
         } catch (failure: CancellationException) {
             throw failure
@@ -144,13 +143,6 @@ internal class AndroidPrivateShareExporter @Inject constructor(
         }
         verifier.image(source, part, container)
         return container.extension to container.mimeType
-    }
-
-    private fun video(source: Uri, part: File, checkActive: () -> Unit): Pair<String, String> {
-        val tracks = VideoStrip.plan(context, source)
-        val written = VideoStrip.strip(context, source, part, tracks, checkActive)
-        verifier.video(source, part, tracks, written, checkActive)
-        return tracks.container.extension to tracks.container.mimeType
     }
 
     private inline fun <T> background(block: () -> T): T {

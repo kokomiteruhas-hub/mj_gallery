@@ -24,16 +24,13 @@ class EditInboxTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val inbox = EditInbox(context)
     private val stills = StillFixtures(context)
-    private val videos = VideoFixtures(context)
     private val slots = mutableListOf<String>()
     private val none = ImportProgress { _, _ -> }
 
     @After fun cleanUp() {
         runBlocking { slots.forEach { inbox.discard(it) } }
         stills.cleanUp()
-        videos.cleanUp()
         stills.staging.deleteRecursively()
-        videos.staging.deleteRecursively()
     }
 
     private fun slot() = inbox.newSlot().also(slots::add)
@@ -95,19 +92,6 @@ class EditInboxTest {
             EditMetadataPolicy.KEEP).failure())
     }
 
-    @Test fun theVideoEngineProbesAndTrimsAnImportedClip() = runBlocking {
-        val engine = AndroidVideoEditEngine(context)
-        val subject = imported(videos.clip("inbox.mp4", 320, 240, frames = 60))
-        assertEquals(MediaKind.VIDEO, subject.kind)
-        assertEquals("video/mp4", subject.mimeType)
-        assertNull(engine.check(subject))
-        val source = engine.open(subject).value().let { session -> session.source.also { session.close() } }
-        val recipe = EditRecipe(EditCrop(0, 0, source.width, source.height), video = VideoEdit(0, source.durationMs / 2))
-        val staged = engine.export(subject, recipe, EditMetadataPolicy.KEEP) {}.value()
-        assertEquals("video/mp4", staged.mimeType)
-        engine.discard(staged)
-    }
-
     @Test fun theGifEngineTrimsAnImportedGif() = runBlocking {
         val engine = AndroidGifEditEngine(context)
         val subject = imported(gif(4))
@@ -128,17 +112,6 @@ class EditInboxTest {
             assertTrue(File(EditInbox.directory(context), slot).list().isNullOrEmpty())
         }
         assertEquals(ImportOutcome.Refused(ImportRefusal.FAILED), inbox.import(Uri.fromFile(stills.file("missing")), slot(), progress = none))
-    }
-
-    @Test fun theHeadIsSniffedByTheImageSnifferAndTheMediaExtractors() {
-        val jpeg = jpeg()
-        val head = stills.file("head.part").apply { writeBytes(jpeg.readBytes().copyOf(16)) }
-        assertEquals(MediaKind.IMAGE, headKind(head))
-        val clip = videos.clip("head.mp4", 320, 240, frames = 30)
-        head.writeBytes(clip.readBytes().copyOf(64 * 1024))
-        assertEquals(MediaKind.VIDEO, headKind(head))
-        head.writeBytes(ByteArray(64 * 1024))
-        assertNull(headKind(head))
     }
 
     @Test fun theSweepRemovesSlotsUnusedForADayAndKeepsTheRest() = runBlocking {

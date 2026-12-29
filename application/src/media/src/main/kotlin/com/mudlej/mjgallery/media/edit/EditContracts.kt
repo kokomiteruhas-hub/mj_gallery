@@ -78,13 +78,10 @@ data class EditRecipe(
 
     fun isIdentity(sourceWidth: Int, sourceHeight: Int) =
         crop.isFull(sourceWidth, sourceHeight) && orientation.isIdentity && tone.isIdentity && partsIdentity
-
-    fun isIdentity(source: VideoSource) =
-        isIdentity(source.width, source.height) && (video == null || video.isIdentity(source.durationMs))
 }
 
 enum class EditFailure {
-    UNSUPPORTED, UNREADABLE, SOURCE_CHANGED, NO_MEMORY, NO_SPACE, ENCODE_FAILED, VERIFY_FAILED, UNDECODABLE, AUDIO_UNDECODABLE,
+    UNSUPPORTED, UNREADABLE, SOURCE_CHANGED, NO_MEMORY, NO_SPACE, ENCODE_FAILED, VERIFY_FAILED,
 }
 
 data class EditError(val failure: EditFailure, val requiredBytes: Long = 0, val availableBytes: Long = 0)
@@ -98,14 +95,8 @@ enum class EditWarning {
     LOCATION_NOT_READABLE,
     COLOURS_REDUCED,
     EXTRA_BLOCKS_NOT_KEPT,
-    VIDEO_REENCODED,
-    AUDIO_REENCODED,
-    DATE_NOT_KEPT,
-    LOCATION_NOT_KEPT,
     TRANSPARENCY_AS_PNG,
     TRANSPARENCY_NOT_KEPT,
-    SPEED_REENCODED,
-    FRAMES_DROPPED,
 }
 
 data class StillSource(
@@ -149,7 +140,6 @@ data class StagedEdit(
     val bytes: Long,
     val sha256: String,
     val metadata: EditMetadataPolicy,
-    val pictures: VideoPictures? = null,
 )
 
 interface StillEditSession : AutoCloseable {

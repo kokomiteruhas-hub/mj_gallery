@@ -21,7 +21,6 @@ import com.mudlej.mjgallery.library.TimelineReaderFailure
 import com.mudlej.mjgallery.library.ViewerReader
 import com.mudlej.mjgallery.library.MutationOperation
 import com.mudlej.mjgallery.library.MutationItemStatus
-import com.mudlej.mjgallery.media.VideoSessionEngineFactory
 import com.mudlej.mjgallery.media.AnimatedMediaEngineFactory
 import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.ViewerFrame
@@ -60,7 +59,6 @@ class ViewerViewModel internal constructor(
     private val saved: SavedStateHandle,
     private val reader: ViewerReader,
     private val hidden: HiddenMedia,
-    videoFactory: VideoSessionEngineFactory,
     gifFactory: AnimatedMediaEngineFactory,
     images: PreviewLoader,
     private val encode: (MediaViewingRequest) -> Bundle?,
@@ -71,12 +69,11 @@ class ViewerViewModel internal constructor(
         saved: SavedStateHandle,
         reader: ViewerReader,
         hidden: HiddenMedia,
-        videoFactory: VideoSessionEngineFactory,
         gifFactory: AnimatedMediaEngineFactory,
         images: PreviewLoader,
         preferences: PreferenceStore,
         library: LibraryCoordinator,
-    ) : this(saved, reader, hidden, videoFactory, gifFactory, images, { it.toViewerBundle() }, preferences,
+    ) : this(saved, reader, hidden, gifFactory, images, { it.toViewerBundle() }, preferences,
         { library.state.first { it != LibraryState.Bootstrapping } })
 
     private val mutableState = MutableStateFlow(ViewerState())
@@ -92,7 +89,7 @@ class ViewerViewModel internal constructor(
     val settings = mutableSettings.asStateFlow()
     private var preferencesReady = false
     private val settingsKnown = CompletableDeferred<Unit>()
-    private val playback = ViewerPlaybackSession(videoFactory, gifFactory, { preferencesReady }) { mutableSettings.value }
+    private val playback = ViewerPlaybackSession(gifFactory, { preferencesReady }) { mutableSettings.value }
     private val settingsLoaded = preferences?.let { store ->
         viewModelScope.launch {
             store.state.collect { loaded ->
@@ -109,7 +106,6 @@ class ViewerViewModel internal constructor(
     private val still = ViewerStillAdmission(images, viewModelScope)
     val stillState = still.state
     private var viewport: Pair<Int, Int>? = null
-    val video get() = playback.video
     val gif get() = playback.animated
     private var observation: Job? = null
     private var observationEpoch = 0L
@@ -131,8 +127,7 @@ class ViewerViewModel internal constructor(
         observe(request)
     }
 
-    fun detach(changingConfigurations: Boolean = false) {
-        playback.hostStopped(changingConfigurations)
+    fun detach() {
         observationEpoch++
         observation?.cancel()
         still.suspendAdmission()
@@ -430,16 +425,15 @@ class ViewerViewModel internal constructor(
         observation?.start()
     }
 
-    fun setForeground(active: Boolean, swiping: Boolean = false) {
+    fun setForeground(active: Boolean) {
         if (closed && active) return
-        playback.setForeground(active, swiping)
+        playback.setForeground(active)
     }
 
     fun pausePlayback() {
         playback.pause()
     }
 
-    fun toggleMute() = playback.toggleMute()
 
     fun trimMemory() = playback.trimMemory()
 

@@ -194,7 +194,6 @@ private fun settingGroupTitle(target: SettingTarget): Int? = when (target) {
     SettingTarget.COMPACT_GRID -> R.string.settings_section_grids
     SettingTarget.PINNED_MARKER -> R.string.settings_section_collections
     SettingTarget.MEDIA_BADGES -> R.string.settings_section_thumbnails
-    SettingTarget.VIDEO_START -> R.string.settings_section_videos
     SettingTarget.DOUBLE_TAP_ZOOM -> R.string.settings_section_photos
     SettingTarget.MEMORY_PHOTO_TIME -> R.string.settings_section_memories
     else -> null
@@ -281,23 +280,12 @@ private fun SettingItem(
             position = position,
             modifier = targetModifier,
         )
-        SettingTarget.CLEAN_SHARED_VIDEOS -> SwitchSection(
-            title = stringResource(item.titleResource),
-            summary = stringResource(item.summaryResource),
-            checked = state.cleanSharedVideos,
-            enabled = enabled,
-            onCheckedChange = callbacks.onSetCleanSharedVideos,
-            position = position,
-            modifier = targetModifier,
-        )
         SettingTarget.ROOT_SWIPE,
         SettingTarget.MEDIA_BADGES,
         SettingTarget.LAST_VIEWED_LABEL,
         SettingTarget.ALBUM_JUMP_BACK,
-        SettingTarget.VIDEO_KEEP_SCREEN_ON,
         SettingTarget.ANIMATED_AUTOPLAY,
         SettingTarget.VIEWER_SYSTEM_BARS,
-        SettingTarget.MEMORY_VIDEOS_MUTED,
         -> {
             val toggle = requireNotNull(item.target.toggle)
             SwitchSection(
@@ -311,8 +299,6 @@ private fun SettingItem(
             )
         }
         SettingTarget.START_PAGE,
-        SettingTarget.VIDEO_START,
-        SettingTarget.VIDEO_RESUME,
         SettingTarget.SEEK_STEP,
         SettingTarget.MEMORY_PHOTO_TIME,
         -> {

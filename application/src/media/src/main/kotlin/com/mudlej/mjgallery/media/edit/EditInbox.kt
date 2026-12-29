@@ -1,32 +1,22 @@
 package com.mudlej.mjgallery.media.edit
 
 import android.content.Context
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Bundle
 import android.os.CancellationSignal
 import android.provider.OpenableColumns
-import androidx.annotation.OptIn
 import androidx.exifinterface.media.ExifInterface
-import androidx.media3.common.C
-import androidx.media3.common.DataReader
-import androidx.media3.common.ParserException
-import androidx.media3.common.util.UnstableApi
-import androidx.media3.extractor.DefaultExtractorInput
 import com.mudlej.mjgallery.domain.media.EditSubject
 import com.mudlej.mjgallery.domain.media.ExifDateTags
 import com.mudlej.mjgallery.domain.media.embeddedCaptureDate
 import com.mudlej.mjgallery.domain.media.MediaKind
 import com.mudlej.mjgallery.media.privacy.ImageContainer
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.io.EOFException
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
 import java.io.InputStream
 import java.io.RandomAccessFile
-import java.nio.ByteBuffer
-import java.nio.channels.FileChannel
 import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -130,11 +120,7 @@ class EditInbox @Inject constructor(@ApplicationContext private val context: Con
                 if (container == ImageContainer.WEBP && StillFormat.probe(channel) == null) return@use null
                 container.mimeType to container.extension
             }
-            MediaKind.VIDEO -> {
-                val media = VideoExtraction.read(channel) ?: return@use null
-                if (media.tracks.none { it.type == C.TRACK_TYPE_VIDEO }) return@use null
-                VIDEO_EXTENSIONS[media.container]?.let { media.container to it }
-            }
+            MediaKind.VIDEO -> null
         }
     }
 
@@ -150,14 +136,7 @@ class EditInbox @Inject constructor(@ApplicationContext private val context: Con
                     local.atZone(zone).toInstant().toEpochMilli() + Math.floorMod(date.localMillis, 1000L)
                 }
             }
-            MediaKind.VIDEO -> MediaMetadataRetriever().run {
-                try {
-                    setDataSource(file.path)
-                    VideoContainers.date(extractMetadata(MediaMetadataRetriever.METADATA_KEY_DATE))
-                } finally {
-                    release()
-                }
-            }
+            MediaKind.VIDEO -> null
         }?.takeIf { it > 0 }
     } catch (_: IOException) {
         null
@@ -205,12 +184,6 @@ class EditInbox @Inject constructor(@ApplicationContext private val context: Con
         private const val NAME_READ_LIMIT = 1024
         private const val SWEEP_AGE_MILLIS = 24L * 60 * 60 * 1000
         private val SLOT = Regex("[0-9a-f-]{36}")
-        private val VIDEO_EXTENSIONS = mapOf(
-            VideoContainers.MP4 to "mp4", VideoContainers.QUICKTIME to "mov", VideoContainers.THREE_GPP to "3gp",
-            VideoContainers.THREE_GPP2 to "3g2", VideoContainers.M4V to "m4v", VideoContainers.WEBM to "webm",
-            VideoContainers.MATROSKA to "mkv", VideoExtraction.MP2T to "ts", VideoExtraction.MP2P to "mpg",
-            VideoExtraction.AVI to "avi", VideoExtraction.FLV to "flv", VideoExtraction.OGG to "ogv",
-        )
 
         fun directory(context: Context) = File(context.noBackupFilesDir, DIRECTORY)
 
@@ -222,43 +195,10 @@ class EditInbox @Inject constructor(@ApplicationContext private val context: Con
     }
 }
 
-@OptIn(UnstableApi::class)
 internal fun headKind(file: File): MediaKind? = try {
     RandomAccessFile(file, "r").use { random ->
-        val channel = random.channel
-        if (ImageContainer.sniff(channel) != null) return@use MediaKind.IMAGE
-        val size = channel.size()
-        val extractors = VideoExtraction.extractors()
-        try {
-            if (extractors.any { sniffs(it, channel, size) }) MediaKind.VIDEO else null
-        } finally {
-            extractors.forEach { runCatching { it.release() } }
-        }
+        if (ImageContainer.sniff(random.channel) != null) MediaKind.IMAGE else null
     }
 } catch (_: IOException) {
     null
-}
-
-@OptIn(UnstableApi::class)
-private fun sniffs(extractor: androidx.media3.extractor.Extractor, channel: FileChannel, size: Long): Boolean = try {
-    extractor.sniff(DefaultExtractorInput(HeadReader(channel), 0, size))
-} catch (_: EOFException) {
-    false
-} catch (_: ParserException) {
-    false
-} catch (_: IOException) {
-    false
-}
-
-@OptIn(UnstableApi::class)
-private class HeadReader(private val channel: FileChannel) : DataReader {
-    private var position = 0L
-
-    override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-        if (length == 0) return 0
-        val read = channel.read(ByteBuffer.wrap(buffer, offset, length), position)
-        if (read <= 0) return C.RESULT_END_OF_INPUT
-        position += read
-        return read
-    }
 }

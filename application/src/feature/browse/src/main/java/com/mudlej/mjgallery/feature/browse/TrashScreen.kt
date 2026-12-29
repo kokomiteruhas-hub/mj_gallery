@@ -170,7 +170,7 @@ internal fun TrashScreen(
         TrashTerminalLayout(presentation.generation, terminal, onTerminalPlaced, Modifier.weight(1f)) { bodyModifier ->
             val below = bodyModifier.padding(top = blockHeight)
             when {
-                permissionRequired -> MjPermissionState(MjPermissionScope.IMAGES_AND_VIDEOS, onRequestAccess, below)
+                permissionRequired -> MjPermissionState(MjPermissionScope.IMAGES, onRequestAccess, below)
                 presentation.failed -> MjErrorState(stringResource(R.string.browse_trash_unavailable), onRetry, below)
                 snapshot?.initialized != true -> MjLoadingState(stringResource(R.string.browse_trash_loading), below)
                 snapshot.count == 0 -> MjEmptyState(

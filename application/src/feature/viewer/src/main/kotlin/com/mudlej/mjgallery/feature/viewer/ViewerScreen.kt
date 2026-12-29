@@ -62,10 +62,8 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTagsAsResourceId
@@ -88,7 +86,6 @@ import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.StillZoomRenderer
 import com.mudlej.mjgallery.media.LocalViewerZoomControl
 import com.mudlej.mjgallery.media.ViewerGifState
-import com.mudlej.mjgallery.media.ViewerVideoState
 import com.mudlej.mjgallery.media.ViewerPreviewSession
 import com.mudlej.mjgallery.media.ViewerZoomCommand
 import com.mudlej.mjgallery.media.ViewerZoomControl
@@ -192,7 +189,7 @@ fun ViewerScreen(
         }
     }
     LaunchedEffect(onSelectedPage, leaving) {
-        model.setForeground(onSelectedPage && !leaving && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED), swiping = leaving)
+        model.setForeground(onSelectedPage && !leaving && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
     }
     LaunchedEffect(chrome) { onChrome(chrome) }
     val ownSnackbar = remember { SnackbarHostState() }
@@ -213,7 +210,7 @@ fun ViewerScreen(
                 Key.PageDown -> { move(1); true }
                 Key.PageUp -> { move(-1); true }
                 Key.Spacebar -> {
-                    if (request.item.mayAnimate()) model.gif?.togglePlayback() else model.video?.togglePlayback()
+                    if (request.item.mayAnimate()) model.gif?.togglePlayback()
                     true
                 }
                 Key.Escape -> { close(); true }
@@ -340,61 +337,20 @@ fun ViewerScreen(
                                     settings.doubleTapZoom, settings.doubleTapSteps, onFitted = { fitted = it }) { chrome = !chrome }
                             } else images.Fit(checkNotNull(ready), Modifier.fillMaxSize())
                         }
-                        else -> {
-                            val video = model.video
-                            val playback = video?.state?.collectAsStateWithLifecycle()?.value ?: ViewerVideoState()
-                            val posterModifier = Modifier.fillMaxSize().background(Color.Black)
-                            val poster: @Composable () -> Unit = {
-                                Box(posterModifier) { if (ready != null) images.Fit(ready, Modifier.fillMaxSize()) }
-                            }
-                            if (selected && state.confirmed && video != null) {
-                                KeepScreenOn(settings.keepsScreenOn(playback))
-                                video.Surface(Modifier.fillMaxSize(), poster)
-                                if (!playback.playbackRequested) poster()
-                            } else poster()
-                            if (selected) {
-                                val duration = if (playback.durationMs > 0) DateUtils.formatElapsedTime(playback.durationMs / 1000)
-                                    else stringResource(R.string.viewer_duration_unknown)
-                                val description = stringResource(R.string.viewer_video_description,
-                                    BidiFormatter.getInstance().unicodeWrap(page.media.displayName), shown.firstOrdinal + index + 1,
-                                    shown.count, duration, stringResource(when {
-                                        playback.ended -> R.string.viewer_finished
-                                        playback.playing -> R.string.viewer_playing
-                                        else -> R.string.viewer_paused
-                                    }))
-                                Box(Modifier.fillMaxSize().clickable(interactionSource = null, indication = null,
-                                    onClickLabel = toggleLabel) { chrome = !chrome }
-                                    .semantics { contentDescription = description })
-                            }
-                            if (selected && state.confirmed && video != null && !pager.isScrollInProgress) {
-                                ViewerVideoControls(video, chrome, chromeInsets, onShowControls = { chrome = true },
-                                    modifier = Modifier.fillMaxSize(), seekStepSeconds = settings.seekStepSeconds,
-                                    onToggleMute = model::toggleMute)
-                            }
-                            if (previewState.failed && !playback.playbackRequested) {
-                                Text(stringResource(R.string.viewer_poster_unavailable), color = Color.White,
-                                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
-                                    modifier = Modifier.align(Alignment.BottomCenter).safeDrawingPadding()
-                                        .padding(horizontal = 24.dp).padding(bottom = ISLAND_CLEARANCE + 8.dp)
-                                        .testTag("viewer-poster-failure"))
-                            }
-                        }
                     }
                 }
             }
         }
         val actionable = state.confirmed && !pager.isScrollInProgress && onSelectedPage &&
             state.pages.any { it.media.key == request.item.key && it.availability == ViewerPageAvailability.AVAILABLE }
-        val video = model.video
         val gif = model.gif
-        val playing by remember(video, gif, request.item.key) {
+        val playing by remember(gif, request.item.key) {
             val key = request.item.key
             when {
-                video != null && key.kind == MediaKind.VIDEO -> video.state.map { it.plays(key) }
                 gif != null && request.item.mayAnimate() -> gif.state.map { it.controls(key) }
                 else -> flowOf(false)
             }.distinctUntilChanged()
-        }.collectAsStateWithLifecycle(video.plays(request.item.key) || gif.controls(request.item.key))
+        }.collectAsStateWithLifecycle(gif.controls(request.item.key))
         val subject = request.item
         val trimmable by produceState(false, subject.key, subject.generationModified, subject.size, onEdit != null) {
             value = try {
@@ -461,20 +417,6 @@ internal fun viewerZoomCommand(key: Key): ViewerZoomCommand? = when (key) {
 private fun com.mudlej.mjgallery.media.AnimatedMediaEngine?.controls(key: com.mudlej.mjgallery.domain.media.MediaKey) =
     this?.state?.value?.controls(key) == true
 
-private fun ViewerVideoState.plays(key: com.mudlej.mjgallery.domain.media.MediaKey) =
-    key.kind == MediaKind.VIDEO && this.key == key && playbackRequested
-
-private fun com.mudlej.mjgallery.media.VideoSessionEngine?.plays(key: com.mudlej.mjgallery.domain.media.MediaKey) =
-    this?.state?.value?.plays(key) == true
-
-@Composable
-private fun KeepScreenOn(active: Boolean) {
-    val view = LocalView.current
-    DisposableEffect(view, active) {
-        if (active) view.keepScreenOn = true
-        onDispose { if (active) view.keepScreenOn = false }
-    }
-}
 
 @Composable
 private fun BoxScope.ViewerLoading() {

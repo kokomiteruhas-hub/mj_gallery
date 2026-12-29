@@ -13,7 +13,6 @@ import coil3.request.CachePolicy
 import coil3.request.ImageRequest
 import coil3.size.Precision
 import coil3.size.Scale
-import coil3.video.VideoFrameDecoder
 import com.mudlej.mjgallery.domain.media.MediaKey
 import com.mudlej.mjgallery.domain.media.MediaKind
 import dagger.Module
@@ -127,7 +126,6 @@ internal fun createPreviewImageLoader(
         .fetcherCoroutineContext(fetchDecodeContext)
         .decoderCoroutineContext(fetchDecodeContext)
         .components {
-            add(VideoFrameDecoder.Factory())
             if (previews != null) {
                 add(previews as coil3.intercept.Interceptor)
                 add(previews as coil3.fetch.Fetcher.Factory<AuthorizedPreview>)

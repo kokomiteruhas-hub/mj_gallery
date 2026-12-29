@@ -46,17 +46,13 @@ class SettingsCatalogTest {
                 SettingTarget.LAST_VIEWED_LABEL,
             ),
             SettingsPage.VIEWER to listOf(
-                SettingTarget.VIDEO_START,
-                SettingTarget.VIDEO_RESUME,
-                SettingTarget.SEEK_STEP,
-                SettingTarget.VIDEO_KEEP_SCREEN_ON,
                 SettingTarget.DOUBLE_TAP_ZOOM,
                 SettingTarget.ANIMATED_AUTOPLAY,
+                SettingTarget.SEEK_STEP,
                 SettingTarget.VIEWER_SYSTEM_BARS,
                 SettingTarget.MEMORY_PHOTO_TIME,
-                SettingTarget.MEMORY_VIDEOS_MUTED,
             ),
-            SettingsPage.SHARING to listOf(SettingTarget.ASK_HOW_TO_SHARE, SettingTarget.CLEAN_SHARED_VIDEOS),
+            SettingsPage.SHARING to listOf(SettingTarget.ASK_HOW_TO_SHARE),
         )
         SettingsPage.entries.forEach { page ->
             assertEquals(expected.getValue(page), SettingsCatalog.page(page).items.map(SettingCatalogItem::target))
@@ -187,30 +183,6 @@ class SettingsCatalogTest {
         assertEquals(
             SettingsHubDestination.Page(SettingsPage.SHARING, SettingTarget.ASK_HOW_TO_SHARE),
             filterSettingsCatalog("metadata", items).single().item.destination,
-        )
-    }
-
-    @Test
-    fun `video searches find the video metadata switch on the Sharing page`() {
-        val video = SettingsCatalog.searchItems.single { it.titleResource == R.string.settings_clean_videos }
-        assertEquals(
-            SettingsHubDestination.Page(SettingsPage.SHARING, SettingTarget.CLEAN_SHARED_VIDEOS),
-            video.destination,
-        )
-        assertEquals(R.string.settings_clean_videos_summary, video.summaryResource)
-        assertEquals(R.string.settings_keywords_clean_videos, video.keywordsResource)
-        val items = listOf(
-            resolvedEntry(R.string.settings_confirm_trash, "Ask before moving to Trash", "trash bin delete remove confirm ask"),
-            resolvedEntry(R.string.settings_ask_share, "Ask how to share", "share sharing metadata location privacy original copy"),
-            resolvedEntry(R.string.settings_clean_videos, "Remove metadata from videos",
-                "video videos metadata location share sharing privacy clean remove original"),
-        )
-        listOf("video", "videos location", "metadata video").forEach { query ->
-            assertEquals(R.string.settings_clean_videos, filterSettingsCatalog(query, items).single().item.titleResource)
-        }
-        assertEquals(
-            listOf(R.string.settings_ask_share, R.string.settings_clean_videos),
-            filterSettingsCatalog("share metadata", items).map { it.item.titleResource },
         )
     }
 

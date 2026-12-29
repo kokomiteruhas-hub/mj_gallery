@@ -164,7 +164,7 @@ class MemoryFavoritesStoryTest {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MemoryStoryViewModel(
-                saved, reader, store, { FakeStoryVideo() }, { FakeStoryAnimation() }, images, favorites,
+                saved, reader, store, { FakeStoryAnimation() }, images, favorites,
             ) { scheduler.currentTime } as T
         }
         return ViewModelProvider(owner, factory)[MemoryStoryViewModel::class.java].also {

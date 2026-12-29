@@ -63,11 +63,6 @@ class ConfirmationAndHideTipPreferenceTest {
         assertEquals(null, ready(store).shareChoice)
     }
 
-    @Test
-    fun `cleaning shared videos is off by default and is saved and read back`() = runBlocking {
-        val store = store(file("videos"))
-
-        assertFalse(ready(store).cleanSharedVideos)
         assertTrue(store.updateCleanSharedVideos(true).isRight())
         assertTrue(ready(store).cleanSharedVideos)
         assertTrue(store.updateShareChoice(ShareChoice.ORIGINAL).isRight())

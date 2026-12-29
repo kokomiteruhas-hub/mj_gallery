@@ -10,9 +10,8 @@
     <string name="mj_edit_entry_unsupported">My Album can\'t open this item for editing.</string>
     <string name="mj_edit_entry_unreadable">This item can\'t be opened. It may have been moved or deleted.</string>
     <string name="mj_edit_entry_format">My Album can\'t edit this file type.</string>
-    <string name="mj_edit_entry_cannot_play">This phone can\'t play this video\'s format, so My Album can\'t edit it.</string>
-    <string name="mj_edit_entry_needs_access">My Album needs access to your photos and videos before it can edit them. Open My Album to allow access.</string>
-    <string name="mj_edit_entry_not_allowed">My Album can see only the photos and videos you allowed, and this isn\'t one of them. Open My Album to allow it.</string>
+    <string name="mj_edit_entry_needs_access">My Album needs access to your photos before it can edit them. Open My Album to allow access.</string>
+    <string name="mj_edit_entry_not_allowed">My Album can see only the photos you allowed, and this isn\'t one of them. Open My Album to allow it.</string>
     <string name="mj_edit_entry_copying">Copying the file from the other app…</string>
     <string name="mj_edit_entry_copied">%1$s of %2$s</string>
     <string name="mj_edit_entry_copied_unknown">%1$s copied</string>
@@ -23,10 +22,6 @@
     <string name="mj_edit_entry_open_app">Open My Album</string>
     <string name="mj_open_unsupported">My Album can\'t open this item.</string>
     <string name="mj_outside_photo">Photo</string>
-    <string name="mj_outside_video">Video</string>
-    <string name="mj_outside_play">Play</string>
-    <string name="mj_outside_pause">Pause</string>
-    <string name="mj_outside_failed">This video can\'t be played.</string>
     <string name="mj_outside_image_failed">This image can\'t be shown.</string>
     <string name="mj_outside_show_controls">Show controls</string>
     <string name="mj_outside_hide_controls">Hide controls</string>
@@ -34,9 +29,8 @@
     <string name="mj_outside_edit">Edit</string>
     <string name="mj_outside_close">Close</string>
     <string name="mj_pick_image_title">Choose a photo</string>
-    <string name="mj_pick_video_title">Choose a video</string>
-    <string name="mj_pick_item_title">Choose a photo or video</string>
-    <string name="mj_pick_items_title">Choose photos and videos</string>
+    <string name="mj_pick_item_title">Choose a photo</string>
+    <string name="mj_pick_items_title">Choose photos</string>
     <plurals name="mj_pick_done">
         <item quantity="one">Done (%1$d)</item>
         <item quantity="other">Done (%1$d)</item>

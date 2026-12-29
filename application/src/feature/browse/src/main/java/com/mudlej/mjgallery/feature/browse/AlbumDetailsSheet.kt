@@ -63,7 +63,6 @@ fun AlbumDetailsSheet(model: AlbumDetailsViewModel) {
         MjDetailsSection(stringResource(R.string.browse_album_details_section_contents), icon = Icons.Rounded.PhotoLibrary, rows = listOf(
             MjDetail(stringResource(R.string.browse_album_details_items), integers.format(details.items)),
             MjDetail(stringResource(R.string.browse_album_details_photos), details.photos.takeIf { it > 0 }?.let(integers::format)),
-            MjDetail(stringResource(R.string.browse_album_details_videos), details.videos.takeIf { it > 0 }?.let(integers::format)),
             MjDetail(stringResource(R.string.browse_album_details_total_size),
                 details.totalBytes.takeIf { details.items > 0 }?.let { Formatter.formatFileSize(context, it) }),
             MjDetail(stringResource(R.string.browse_album_details_date_range), range?.let { (oldest, newest) ->

@@ -216,7 +216,6 @@ class PlacedPictureTest {
         val placesOnly = runBlocking { MarkLibrary(fixtures.contents, null, fixtures.textures) { it }.of(recipe, pictures = false) }
         assertTrue(checkNotNull(placesOnly).missing.isEmpty() && placesOnly.pictures.isEmpty())
         assertNull(stillRecipeRefusal(recipe))
-        assertNotNull(videoRecipeRefusal(recipe))
     }
 
     @Test fun `stored bytes are decoded once while their picture stays in the recipe and dropped when it leaves`() {

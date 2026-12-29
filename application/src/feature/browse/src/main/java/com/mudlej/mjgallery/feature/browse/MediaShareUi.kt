@@ -73,9 +73,8 @@ fun MediaShareDialogs(model: MediaShareViewModel) {
         val notice = if (review.unsupported == 0) stringResource(R.string.browse_share_choice_notice)
             else pluralStringResource(R.plurals.browse_share_unsupported, review.unsupported, numbers.format(review.unsupported)) +
                 " " + stringResource(R.string.browse_share_original_notice)
-        val videos = if (review.videosKeepMetadata) " " + stringResource(R.string.browse_share_videos_keep_metadata) else ""
         ShareChoiceDialog(review, pluralStringResource(R.plurals.browse_share_choice_count, review.items.size,
-            numbers.format(review.items.size)), notice + videos, model)
+            numbers.format(review.items.size)), notice, model)
         return
     }
     AlertDialog(
@@ -97,13 +96,10 @@ fun MediaShareDialogs(model: MediaShareViewModel) {
                     is MediaShareState.Partial -> if (current.notCleaned) {
                         val notCleaned = pluralStringResource(R.plurals.browse_share_not_cleaned_count, current.result.rejected.size,
                             numbers.format(current.result.rejected.size))
-                        val originals = current.result.readable.count { it.key in current.originals }
-                        val cleaned = current.result.readable.size - originals
+                        val cleaned = current.result.readable.size
                         Text(if (cleaned == 0) stringResource(R.string.browse_share_private_none, notCleaned)
                             else stringResource(R.string.browse_share_private_partial, pluralStringResource(R.plurals.browse_share_cleaned_count,
                                 cleaned, numbers.format(cleaned)), notCleaned))
-                        if (originals > 0) Text(pluralStringResource(R.plurals.browse_share_videos_original_count, originals,
-                            numbers.format(originals)))
                     } else Text(stringResource(R.string.browse_share_partial,
                         pluralStringResource(R.plurals.browse_share_available_count, current.result.readable.size, numbers.format(current.result.readable.size)),
                         pluralStringResource(R.plurals.browse_share_unavailable_count, current.result.rejected.size, numbers.format(current.result.rejected.size))))
@@ -121,12 +117,6 @@ fun MediaShareDialogs(model: MediaShareViewModel) {
                 is MediaShareState.Partial -> if (current.result.readable.isNotEmpty()) {
                     TextButton(onClick = { model.confirm() }) { Text(stringResource(
                         if (current.notCleaned && current.copies.isNotEmpty()) R.string.browse_share_cleaned else R.string.browse_share_available)) }
-                }
-                is MediaShareState.Stripping -> if (current.videos != StripVideos.NONE) {
-                    TextButton(onClick = model::shareVideosAsOriginal, modifier = Modifier.testTag("share-videos-original")) {
-                        Text(stringResource(if (current.videos == StripVideos.ONLY) R.string.browse_share_as_original
-                            else R.string.browse_share_videos_as_original), textAlign = TextAlign.Center)
-                    }
                 }
                 is MediaShareState.LaunchFailed -> if (current.reason != MediaShareLaunchFailure.TOO_LARGE) {
                     TextButton(onClick = { model.confirm() }) { Text(stringResource(R.string.browse_timeline_retry)) }

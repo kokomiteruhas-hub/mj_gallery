@@ -12,8 +12,7 @@ class EditStagingSweepTest {
     @TempDir lateinit var root: File
 
     @Test fun `the startup sweep deletes the contents of every engine staging folder`() {
-        val names = listOf(StillEditCore.STAGING, VideoEditCore.STAGING, VideoFrameExport.STAGING,
-            AndroidGifEditEngine.STAGING, AndroidWebpEditEngine.STAGING)
+        val names = listOf(StillEditCore.STAGING, AndroidGifEditEngine.STAGING, AndroidWebpEditEngine.STAGING)
         names.forEach { name ->
             val folder = File(root, name).apply { mkdirs() }
             File(folder, "leftover.bin").writeText("x")
@@ -34,9 +33,9 @@ class EditStagingSweepTest {
     }
 
     @Test fun `the startup sweep keeps a file written after the process started`() {
-        val folder = File(root, VideoEditCore.STAGING).apply { mkdirs() }
-        val old = File(folder, "old.mp4").apply { writeText("x"); setLastModified(1_000L) }
-        val running = File(folder, "running.mp4").apply { writeText("y"); setLastModified(3_000L) }
+        val folder = File(root, StillEditCore.STAGING).apply { mkdirs() }
+        val old = File(folder, "old.jpg").apply { writeText("x"); setLastModified(1_000L) }
+        val running = File(folder, "running.jpg").apply { writeText("y"); setLastModified(3_000L) }
         sweepEditStaging(root, startedMillis = 2_000L)
         assertFalse(old.exists())
         assertTrue(running.exists())

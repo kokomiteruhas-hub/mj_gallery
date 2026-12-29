@@ -53,7 +53,7 @@ class MemoryStoryEndTest {
         val factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T = MemoryStoryViewModel(
-                saved, reader, store, { FakeStoryVideo() }, { FakeStoryAnimation() }, images,
+                saved, reader, store, { FakeStoryAnimation() }, images,
             ) { scheduler.currentTime } as T
         }
         return ViewModelProvider(owner, factory)[MemoryStoryViewModel::class.java].also {
@@ -148,7 +148,7 @@ class MemoryStoryEndTest {
         assertEquals(3, reader.neighbourRequests.size)
         assertEquals(null to null, model.state.value.earlierDay to model.state.value.laterDay)
         reader.neighbours += MemoryNeighbourDays(earlier, later).right()
-        model.settings(photoSeconds = 5, videosMuted = true)
+        model.settings(photoSeconds = 5)
         scheduler.runCurrent()
         assertEquals(4, reader.neighbourRequests.size)
         assertEquals(earlier to later, model.state.value.earlierDay to model.state.value.laterDay)

@@ -22,32 +22,6 @@ class MediaShareCancelTest {
     companion object { init { System.setProperty("kotlinx.coroutines.fast.service.loader", "false") } }
     private val photo = tile(1, MediaKind.IMAGE)
     private val other = tile(2, MediaKind.IMAGE)
-    private val video = tile(3, MediaKind.VIDEO)
-
-    @Test fun `cancelling during video cleaning removes the photo copies at once`() = runBlocking {
-        val exporter = Exporter().apply { gate[1] = CompletableDeferred() }
-        val model = MediaShareViewModel(Validator(), exporter, ConfirmStore(cleanSharedVideos = true))
-        try {
-            model.review(listOf(photo, video)); model.confirm(MediaShareMode.PRIVATE)
-            assertTrue(model.state.value is MediaShareState.Stripping)
-            model.dismiss()
-            assertEquals(MediaShareState.Idle, model.state.value)
-            assertEquals(listOf(photo.key), exporter.discarded.map { it.source })
-        } finally { model.dismiss() }
-    }
-
-    @Test fun `the unlock ending during video cleaning removes the photo copies at once`() = runBlocking {
-        val unlocked = MutableStateFlow(true)
-        val exporter = Exporter().apply { gate[1] = CompletableDeferred() }
-        val model = MediaShareViewModel(Validator(), exporter, ConfirmStore(cleanSharedVideos = true))
-        try {
-            model.review(listOf(photo, video), unlocked); model.confirm(MediaShareMode.PRIVATE)
-            assertTrue(model.state.value is MediaShareState.Stripping)
-            unlocked.value = false
-            assertEquals(MediaShareState.Idle, model.state.value)
-            assertEquals(listOf(photo.key), exporter.discarded.map { it.source })
-        } finally { model.dismiss() }
-    }
 
     @Test fun `cancelling a partial or failed private share removes its copies at once`() = runBlocking {
         val failed = Exporter().apply { failures = setOf(other.key) }

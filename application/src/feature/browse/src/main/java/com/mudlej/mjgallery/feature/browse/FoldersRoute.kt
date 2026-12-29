@@ -132,7 +132,7 @@ fun FoldersRoute(
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.permissionResult() }
     val requestAccess = {
         val permissions = permissionsForMediaAccessRequest(android.os.Build.VERSION.SDK_INT,
-            setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO))
+            setOf(MediaAccessKind.IMAGE))
         if (permissions.isNotEmpty()) permission.launch(permissions)
     }
     val selection = rememberMediaSelection(hiltViewModelFactory, visible, onSelectionChanged)

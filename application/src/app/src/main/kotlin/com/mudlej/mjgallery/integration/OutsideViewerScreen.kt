@@ -42,15 +42,11 @@ import com.mudlej.mjgallery.R
 import com.mudlej.mjgallery.design.withoutBidiControls
 import com.mudlej.mjgallery.media.OutsideMedia
 import com.mudlej.mjgallery.media.OutsideMediaLabels
-import com.mudlej.mjgallery.media.OutsideVideoStart
-import com.mudlej.mjgallery.preferences.VideoStart
 
 @Composable
 internal fun OutsideViewerScreen(
     uri: Uri,
-    mime: String?,
     name: String,
-    videoStart: OutsideVideoStart,
     canShare: Boolean,
     canEdit: Boolean,
     onShare: () -> Unit,
@@ -64,16 +60,10 @@ internal fun OutsideViewerScreen(
     Box(Modifier.fillMaxSize().background(Color.Black).testTag("outside-viewer")) {
         OutsideMedia(
             uri,
-            mime,
             OutsideMediaLabels(
                 stringResource(R.string.mj_outside_photo),
-                stringResource(R.string.mj_outside_video),
-                stringResource(R.string.mj_outside_play),
-                stringResource(R.string.mj_outside_pause),
-                stringResource(R.string.mj_outside_failed),
                 stringResource(R.string.mj_outside_image_failed),
             ),
-            videoStart = videoStart,
             onTapLabel = stringResource(if (chrome) R.string.mj_outside_hide_controls else R.string.mj_outside_show_controls),
             onTap = { chrome = !chrome },
             modifier = Modifier.fillMaxSize(),
@@ -106,10 +96,4 @@ internal fun OutsideViewerScreen(
             }
         }
     }
-}
-
-internal fun VideoStart.toOutsideVideoStart(): OutsideVideoStart = when (this) {
-    VideoStart.TAP -> OutsideVideoStart.TAP
-    VideoStart.AUTOPLAY_MUTED -> OutsideVideoStart.AUTOPLAY_MUTED
-    VideoStart.AUTOPLAY_SOUND -> OutsideVideoStart.AUTOPLAY_SOUND
 }

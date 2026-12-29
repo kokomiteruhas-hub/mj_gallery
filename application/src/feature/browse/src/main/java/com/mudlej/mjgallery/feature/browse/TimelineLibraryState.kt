@@ -33,7 +33,6 @@ internal fun LibraryState.Ready.emptyTimelineState(): TimelineScreenState =
     if (refreshFailed) TimelineScreenState.Unavailable else TimelineScreenState.Empty(
         if (scope.hasSelectedAccess) TimelineEmptyReason.SELECTED_SET_EMPTY else TimelineEmptyReason.NO_ACCESSIBLE_MEDIA, scope)
 
-internal fun MediaAccessScope.missingKinds(): Set<MediaAccessKind> = buildSet(2) {
+internal fun MediaAccessScope.missingKinds(): Set<MediaAccessKind> = buildSet(1) {
     if (imagesDenied) add(MediaAccessKind.IMAGE)
-    if (videosDenied) add(MediaAccessKind.VIDEO)
 }

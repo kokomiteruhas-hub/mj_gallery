@@ -26,15 +26,12 @@ class MediaShareRememberTest {
     companion object { init { System.setProperty("kotlinx.coroutines.fast.service.loader", "false") } }
     private val photo = tile(1, MediaKind.IMAGE, 40L * 1024 * 1024, "image/jpeg")
     private val gif = tile(2, MediaKind.IMAGE, 30L * 1024 * 1024, "image/gif")
-    private val smallVideo = tile(3, MediaKind.VIDEO, 5L * 1024 * 1024 - 1, "video/mp4")
-    private val bigVideo = tile(4, MediaKind.VIDEO, 5L * 1024 * 1024, "video/mp4")
-    private val unknownSizeVideo = tile(5, MediaKind.VIDEO, 0, "video/mp4")
     private val raw = tile(6, MediaKind.IMAGE, 20L * 1024 * 1024, "image/x-adobe-dng")
 
-    @Test fun `the box is offered on every share, big videos and videos of unknown size included`() {
+    @Test fun `the box is offered on every share`() {
         val model = MediaShareViewModel(Validator(), Exporter(), ConfirmStore())
         try {
-            for (items in listOf(listOf(photo), listOf(photo, smallVideo), listOf(photo, bigVideo), listOf(gif, unknownSizeVideo))) {
+            for (items in listOf(listOf(photo), listOf(photo, gif))) {
                 model.review(items)
                 assertTrue((model.state.value as MediaShareState.Review).offerRemember, "$items")
                 model.setRemember(true)
@@ -59,46 +56,11 @@ class MediaShareRememberTest {
         } finally { model.dismiss() }
     }
 
-    @Test fun `a remembered mode skips the review and still checks access`() = runBlocking {
-        val store = ConfirmStore().apply { updateShareChoice(ShareChoice.ORIGINAL) }
-        val validator = Validator().apply { rejected = setOf(gif.key) }
-        val model = MediaShareViewModel(validator, Exporter(), store)
-        try {
-            model.review(listOf(photo, gif, smallVideo))
-            val partial = model.state.value as MediaShareState.Partial
-            assertEquals(MediaShareMode.ORIGINAL, partial.mode)
-            assertEquals(1, validator.calls)
-            model.dismiss()
-
-            store.updateShareChoice(ShareChoice.WITHOUT_METADATA)
             validator.rejected = emptySet()
             model.review(listOf(photo))
             val ready = model.state.value as MediaShareState.Ready
             assertEquals(MediaShareMode.PRIVATE, ready.mode)
             assertEquals(listOf("copy:1"), model.claim(ready.id)?.copies?.map { it.uri })
-        } finally { model.dismiss() }
-    }
-
-    @Test fun `a remembered choice applies to a big video and to a video of unknown size`() = runBlocking {
-        val store = ConfirmStore().apply { updateShareChoice(ShareChoice.ORIGINAL) }
-        val validator = Validator()
-        val model = MediaShareViewModel(validator, Exporter(), store)
-        try {
-            model.review(listOf(photo, bigVideo, unknownSizeVideo))
-            val ready = model.state.value as MediaShareState.Ready
-            assertEquals(MediaShareMode.ORIGINAL, ready.mode)
-            assertEquals(listOf(photo, bigVideo, unknownSizeVideo), ready.items)
-            assertEquals(1, validator.calls)
-        } finally { model.dismiss() }
-    }
-
-    @Test fun `ticking the box for a share with a big video stores the choice`() = runBlocking {
-        val store = ConfirmStore()
-        val model = MediaShareViewModel(Validator(), Exporter(), store)
-        try {
-            model.review(listOf(photo, bigVideo)); model.setRemember(true)
-            model.confirm(MediaShareMode.PRIVATE)
-            assertEquals(ShareChoice.WITHOUT_METADATA, store.choice())
         } finally { model.dismiss() }
     }
 

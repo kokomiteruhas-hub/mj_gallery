@@ -21,7 +21,6 @@ internal fun storyWindow(items: List<MediaTile>, index: Int, revision: Long = 1)
 class MemoryStoryMachineTest {
     private var now = 0L
     private val photos = (1L..4L).map { storyTile(it) }
-    private val video = storyTile(10, MediaKind.VIDEO, "video/mp4", 6_000)
     private val gif = storyTile(11, mime = "image/gif")
 
     private fun machine(start: StoryStart? = null, paused: Boolean = false) =
@@ -37,18 +36,6 @@ class MemoryStoryMachineTest {
         val index = items.indexOfFirst { it.key == state.item?.key }
         window(anchor?.key, storyWindow(items, index))
         displayed(items[index].key)
-    }
-
-    @Test
-    fun `opening starts the oldest item playing and muted`() {
-        val story = machine()
-        assertNull(story.anchor)
-        story.window(null, storyWindow(photos, 0))
-        assertEquals(photos[0], story.state.item)
-        assertTrue(story.state.playing)
-        assertTrue(story.state.muted)
-        assertFalse(story.state.advancing)
-        assertEquals(photos[0].key, story.anchor?.key)
     }
 
     @Test
@@ -149,21 +136,6 @@ class MemoryStoryMachineTest {
     }
 
     @Test
-    fun `zoom on a video or GIF is ignored while it plays`() {
-        val videoStory = machine()
-        videoStory.show(listOf(video, photos[0]))
-        assertTrue(videoStory.state.advancing)
-        videoStory.zoomChanged(video.key, true)
-        assertTrue(videoStory.state.advancing)
-        val gifStory = machine()
-        gifStory.show(listOf(gif, photos[0]))
-        assertEquals(StoryMediaKind.GIF, gifStory.state.kind)
-        assertTrue(gifStory.state.advancing)
-        gifStory.zoomChanged(gif.key, true)
-        assertTrue(gifStory.state.advancing)
-    }
-
-    @Test
     fun `moving to the next item clears zoom`() {
         val story = machine()
         story.show(photos)
@@ -246,24 +218,6 @@ class MemoryStoryMachineTest {
     }
 
     @Test
-    fun `a video or animation ending last holds on the end and a restored end stays there`() {
-        val story = machine()
-        story.show(listOf(photos[0], video), 1)
-        story.mediaPosition(video.key, 6_000)
-        assertEquals(listOf(StoryEffect.MarkCompleted, StoryEffect.Ended(video)), story.mediaEnded(video.key))
-        assertEquals(emptyList<StoryEffect>(), story.mediaEnded(video.key))
-
-        val restored = MemoryStoryMachine({ now }, StoryStart(gif.storyPosition(), 0), startPaused = true, ended = true)
-        restored.hostStarted()
-        restored.show(listOf(photos[0], gif), 1)
-        assertEquals(gif, restored.state.item)
-        assertTrue(restored.state.ended)
-        assertEquals(emptyList<StoryEffect>(), restored.mediaEnded(gif.key))
-        assertEquals(emptyList<StoryEffect>(), restored.next())
-        assertEquals(listOf(StoryEffect.Close), restored.close())
-    }
-
-    @Test
     fun `previous on the first item still restarts it`() {
         val story = machine()
         story.show(photos, 0)
@@ -339,127 +293,6 @@ class MemoryStoryMachineTest {
         story.hostStarted()
         assertTrue(story.state.advancing)
         assertEquals(1_400, story.positionMillis())
-    }
-
-    @Test
-    fun `unmuting lasts for later videos of this visit and a new visit is muted`() {
-        val items = listOf(video, photos[0], storyTile(12, MediaKind.VIDEO, "video/mp4", 4_000))
-        val story = machine()
-        story.show(items)
-        assertEquals(StoryMediaKind.VIDEO, story.state.kind)
-        story.toggleMute()
-        story.mediaEnded(video.key)
-        story.follow(items)
-        story.next()
-        story.follow(items)
-        assertEquals(items[2], story.state.item)
-        assertFalse(story.state.muted)
-        assertTrue(machine().state.muted)
-    }
-
-    @Test
-    fun `the chosen time per photo sets how long a still lasts`() {
-        listOf(3_000L, 5_000L, 8_000L).forEach { millis ->
-            now = 0
-            val story = machine()
-            story.configure(millis, videosMuted = true)
-            story.show(photos)
-            assertEquals(millis, story.stillRemainingMillis())
-            now = millis / 2
-            assertEquals(0.5f, story.stillFraction())
-            now = millis - 1
-            assertEquals(emptyList<StoryEffect>(), story.tick())
-            assertEquals(photos[0], story.state.item)
-            now = millis
-            story.tick()
-            assertEquals(photos[1], story.state.item)
-            story.follow(photos)
-            assertEquals(millis, story.stillRemainingMillis())
-        }
-    }
-
-    @Test
-    fun `an untouched story keeps five seconds and a second choice is ignored`() {
-        val story = machine()
-        story.show(photos)
-        assertEquals(5_000L, story.stillRemainingMillis())
-        story.configure(0, videosMuted = false)
-        assertEquals(5_000L, story.stillRemainingMillis())
-        assertTrue(story.state.muted)
-        story.configure(8_000, videosMuted = false)
-        story.configure(3_000, videosMuted = true)
-        assertEquals(8_000L, story.stillRemainingMillis())
-        assertFalse(story.state.muted)
-    }
-
-    @Test
-    fun `a choice arriving after the story began keeps the elapsed and resumed time`() {
-        val story = machine()
-        story.show(photos)
-        now = 2_000
-        story.configure(8_000, videosMuted = true)
-        assertEquals(2_000, story.positionMillis())
-        assertEquals(6_000L, story.stillRemainingMillis())
-        now = 0
-        val shorter = machine()
-        shorter.show(photos)
-        now = 4_000
-        shorter.configure(3_000, videosMuted = true)
-        shorter.tick()
-        assertEquals(photos[1], shorter.state.item)
-        now = 0
-        val resumed = machine(StoryStart(photos[1].storyPosition(), 7_000))
-        resumed.window(photos[1].key, storyWindow(photos, 1))
-        resumed.configure(8_000, videosMuted = true)
-        resumed.displayed(photos[1].key)
-        assertEquals(7_000, resumed.positionMillis())
-        assertEquals(1_000L, resumed.stillRemainingMillis())
-    }
-
-    @Test
-    fun `videos start with sound when chosen and a manual mute still wins`() {
-        val items = listOf(video, storyTile(12, MediaKind.VIDEO, "video/mp4", 4_000))
-        val loud = machine()
-        loud.configure(5_000, videosMuted = false)
-        loud.show(items)
-        assertFalse(loud.state.muted)
-        loud.toggleMute()
-        assertTrue(loud.state.muted)
-        loud.mediaEnded(video.key)
-        loud.follow(items)
-        assertEquals(items[1], loud.state.item)
-        assertTrue(loud.state.muted)
-        val quiet = machine()
-        quiet.configure(5_000, videosMuted = true)
-        quiet.show(items)
-        assertTrue(quiet.state.muted)
-        val chosen = machine()
-        chosen.show(items)
-        chosen.toggleMute()
-        chosen.toggleMute()
-        chosen.configure(5_000, videosMuted = false)
-        assertTrue(chosen.state.muted)
-    }
-
-    @Test
-    fun `a video or animation ends only by its own report and reports its position`() {
-        val items = listOf(video, gif, photos[0])
-        val story = machine()
-        story.show(items)
-        now = 60_000
-        assertEquals(emptyList<StoryEffect>(), story.tick())
-        assertNull(story.stillRemainingMillis())
-        story.mediaPosition(video.key, 3_210)
-        assertEquals(3_210, story.positionMillis())
-        assertEquals(emptyList<StoryEffect>(), story.mediaEnded(photos[0].key))
-        assertEquals(video, story.state.item)
-        story.mediaEnded(video.key)
-        assertEquals(gif, story.state.item)
-        assertEquals(StoryMediaKind.GIF, story.state.kind)
-        assertEquals(0, story.positionMillis())
-        story.follow(items)
-        story.mediaPosition(gif.key, 450)
-        assertEquals(listOf(StoryEffect.SaveResume(gif, 450)), story.interrupted())
     }
 
     @Test
@@ -554,17 +387,6 @@ class MemoryStoryMachineTest {
         story.tick()
         assertEquals(photos[3], story.state.item)
         assertEquals(0, story.state.startMillis)
-    }
-
-    @Test
-    fun `a restored story shows its item paused`() {
-        val story = machine(StoryStart(video.storyPosition(), 2_500), paused = true)
-        story.window(video.key, storyWindow(listOf(photos[0], video), 1))
-        story.displayed(video.key)
-        assertEquals(2_500, story.state.startMillis)
-        assertEquals(2_500, story.positionMillis())
-        assertFalse(story.state.playing)
-        assertFalse(story.state.advancing)
     }
 
     @Test

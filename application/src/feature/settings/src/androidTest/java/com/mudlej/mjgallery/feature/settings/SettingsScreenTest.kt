@@ -481,42 +481,6 @@ class SettingsScreenTest {
     }
 
     @Test
-    fun videoMetadataSwitchRendersBesideTheShareQuestionAndTogglesInEnglishAndArabic() {
-        var language by mutableStateOf("en")
-        var checked by mutableStateOf(false)
-        val toggles = CopyOnWriteArrayList<Boolean>()
-        compose.setContent {
-            val context = localizedContext(language)
-            CompositionLocalProvider(
-                LocalContext provides context,
-                LocalConfiguration provides context.resources.configuration,
-                LocalLayoutDirection provides if (language == "ar") LayoutDirection.Rtl else LayoutDirection.Ltr,
-            ) {
-                MjGalleryTheme {
-                    SettingsPageScreen(
-                        state = pageState(SettingsPage.SHARING, SettingTarget.CLEAN_SHARED_VIDEOS)
-                            .copy(cleanSharedVideos = checked),
-                        callbacks = pageCallbacks().copy(onSetCleanSharedVideos = { toggles += it; checked = it }),
-                    )
-                }
-            }
-        }
-        for (languageTag in listOf("en", "ar")) {
-            compose.runOnIdle { language = languageTag }
-            val context = localizedContext(languageTag)
-            val switch = hasText(context.getString(R.string.settings_clean_videos))
-                .and(hasText(context.getString(R.string.settings_clean_videos_summary)))
-                .and(SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Switch))
-            compose.onNode(hasScrollToIndexAction()).performScrollToNode(switch)
-            compose.onNode(switch).assertIsDisplayed().assertIsOff().performClick()
-            compose.onNode(switch).assertIsOn().performClick()
-            compose.onNode(switch).assertIsOff()
-            compose.onNode(hasText(context.getString(R.string.settings_ask_share))).assertExists()
-        }
-        assertEquals(listOf(true, false, true, false), toggles)
-    }
-
-    @Test
     fun consumedExpandedDeepLinkDoesNotReplayAfterStateRestoration() {
         val restoration = StateRestorationTester(compose)
         restoration.setContent {
@@ -590,7 +554,6 @@ class SettingsScreenTest {
         isFocused().and(
             hasTestTag(tag(target)).or(hasAnyAncestor(hasTestTag(tag(target)))),
         )
-
 
     private companion object {
         fun tag(target: SettingTarget): String = "setting-${target.name}"

@@ -226,7 +226,7 @@ private fun TimelineBody(
             headerHeight,
         )
         is TimelineScreenState.PermissionRequired -> MjPermissionState(
-            scope = MjPermissionScope.IMAGES_AND_VIDEOS,
+            scope = MjPermissionScope.IMAGES,
             onRequestAccess = callbacks.onRequestAccess,
             modifier = below,
         )

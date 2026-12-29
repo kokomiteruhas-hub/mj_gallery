@@ -16,7 +16,6 @@ room = "2.8.4"
 paging = "3.5.0"
 coil = "3.5.0"
 telephoto = "0.19.0"
-media3 = "1.11.0"
 gif = "1.2.32"
 exifinterface = "1.4.2"
 heifwriter = "1.2.0"
@@ -62,13 +61,7 @@ androidx-paging-common = { module = "androidx.paging:paging-common", version.ref
 androidx-lifecycle-viewmodel-compose = { module = "androidx.lifecycle:lifecycle-viewmodel-compose", version.ref = "lifecycle" }
 coil = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
 coil-compose = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
-coil-video = { module = "io.coil-kt.coil3:coil-video", version.ref = "coil" }
 telephoto = { module = "me.saket.telephoto:zoomable-image-coil3", version.ref = "telephoto" }
-media3-exoplayer = { module = "androidx.media3:media3-exoplayer", version.ref = "media3" }
-media3-ui-compose = { module = "androidx.media3:media3-ui-compose", version.ref = "media3" }
-media3-transformer = { module = "androidx.media3:media3-transformer", version.ref = "media3" }
-media3-effect = { module = "androidx.media3:media3-effect", version.ref = "media3" }
-media3-common = { module = "androidx.media3:media3-common", version.ref = "media3" }
 androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "exifinterface" }
 androidx-heifwriter = { module = "androidx.heifwriter:heifwriter", version.ref = "heifwriter" }
 gif = { module = "pl.droidsonroids.gif:android-gif-drawable", version.ref = "gif" }

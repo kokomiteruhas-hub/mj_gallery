@@ -9,7 +9,7 @@ import kotlin.coroutines.cancellation.CancellationException
 
 data class EditUri(val scheme: String?, val authority: String?, val segments: List<String>)
 
-enum class MediaPath(val kind: MediaKind?) { IMAGES(MediaKind.IMAGE), VIDEO(MediaKind.VIDEO), FILES(null) }
+enum class MediaPath(val kind: MediaKind?) { IMAGES(MediaKind.IMAGE), FILES(null) }
 
 sealed interface EditUriTarget {
     data class Media(val volume: String, val path: MediaPath, val id: Long) : EditUriTarget
@@ -27,7 +27,6 @@ enum class ExternalEditRefusal(val offersApp: Boolean = false) {
     PROVIDER_FAILED,
     PROVIDER_STALLED,
     FORMAT,
-    CANNOT_PLAY,
     NEEDS_ACCESS(offersApp = true),
     NOT_ALLOWED(offersApp = true),
 }
@@ -38,10 +37,10 @@ sealed interface ExternalEditOutcome {
     data object Foreign : ExternalEditOutcome
 }
 
-data class EditAccess(val managementMissing: Boolean, val images: MediaGrant, val videos: MediaGrant) {
+data class EditAccess(val managementMissing: Boolean, val images: MediaGrant) {
     fun of(kind: MediaKind) = when (kind) {
         MediaKind.IMAGE -> images
-        MediaKind.VIDEO -> videos
+        MediaKind.VIDEO -> MediaGrant.DENIED
     }
 }
 
@@ -104,7 +103,6 @@ private fun mediaTarget(segments: List<String>): EditUriTarget {
     val tail = segments.drop(1)
     val (path, raw) = when {
         tail.size == 3 && tail[0] == "images" && tail[1] == "media" -> MediaPath.IMAGES to tail[2]
-        tail.size == 3 && tail[0] == "video" && tail[1] == "media" -> MediaPath.VIDEO to tail[2]
         tail.size == 2 && (tail[0] == "file" || tail[0] == "downloads") -> MediaPath.FILES to tail[1]
         else -> return unsupported
     }
@@ -116,7 +114,6 @@ class ExternalEditResolver(
     private val ownAuthorities: Set<String>,
     private val source: ExternalEditSource,
     private val editable: suspend (EditSubject) -> Boolean,
-    private val probe: suspend (EditSubject) -> ExternalEditRefusal? = { null },
 ) {
     suspend fun resolve(uri: EditUri?): ExternalEditOutcome = guarded { resolveChecked(uri) }
 
@@ -125,7 +122,7 @@ class ExternalEditResolver(
         when {
             access.managementMissing || access.of(subject.kind) == MediaGrant.DENIED -> refused(ExternalEditRefusal.NEEDS_ACCESS)
             !editable(subject) -> refused(ExternalEditRefusal.FORMAT)
-            else -> probe(subject)?.let(::refused) ?: ExternalEditOutcome.Open(subject)
+            else -> ExternalEditOutcome.Open(subject)
         }
     }
 
@@ -142,7 +139,7 @@ class ExternalEditResolver(
         var target = classifyEditUri(uri, ownAuthorities)
         if (target is EditUriTarget.Refused) return refused(target.reason)
         val access = source.access()
-        if (access.managementMissing || (access.images == MediaGrant.DENIED && access.videos == MediaGrant.DENIED)) {
+        if (access.managementMissing || access.images == MediaGrant.DENIED) {
             return refused(ExternalEditRefusal.NEEDS_ACCESS)
         }
         if (target == EditUriTarget.Foreign) return ExternalEditOutcome.Foreign
@@ -172,7 +169,7 @@ class ExternalEditResolver(
             is EditRow.Found -> when {
                 !row.active || row.tile.key != key -> refused(ExternalEditRefusal.UNREADABLE)
                 !editable(EditSubject.Library(row.tile)) -> refused(ExternalEditRefusal.FORMAT)
-                else -> probe(EditSubject.Library(row.tile))?.let(::refused) ?: ExternalEditOutcome.Open(EditSubject.Library(row.tile))
+                else -> ExternalEditOutcome.Open(EditSubject.Library(row.tile))
             }
         }
     }
@@ -180,7 +177,7 @@ class ExternalEditResolver(
     private fun refused(reason: ExternalEditRefusal) = ExternalEditOutcome.Refused(reason)
 
     private fun unseen(access: EditAccess, kind: MediaKind?): ExternalEditRefusal {
-        val grants = kind?.let { listOf(access.of(it)) } ?: listOf(access.images, access.videos)
+        val grants = kind?.let { listOf(access.of(it)) } ?: listOf(access.images)
         return when {
             MediaGrant.SELECTED in grants -> ExternalEditRefusal.NOT_ALLOWED
             MediaGrant.DENIED in grants -> ExternalEditRefusal.NEEDS_ACCESS

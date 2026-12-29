@@ -69,7 +69,7 @@ class ViewerFrameAuthorityTest {
                     "source.png", "image/png", 64, 48, 0, 1, 1, it.getLong(0), it.getLong(1))
             }
             val authority = PreviewTestAuthority().apply { recorded = true }
-            block(source, ViewerImages(context, loader, authority, VideoPosterFrames(context)), authority)
+            block(source, ViewerImages(context, loader, authority), authority)
         } finally {
             pixels.recycle()
             loader.shutdown()

@@ -4,9 +4,6 @@ import android.content.Context
 import android.graphics.ImageDecoder
 import android.graphics.drawable.AnimatedImageDrawable
 import android.media.ExifInterface
-import android.media.MediaExtractor
-import android.media.MediaFormat
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.util.Size
 import java.io.File
@@ -118,50 +115,6 @@ internal class PrivacyVerifier(private val context: Context) {
         (drawable as? android.graphics.drawable.BitmapDrawable)?.bitmap?.recycle()
     }
 
-    fun video(source: Uri, output: File, tracks: VideoTracks, written: List<Pair<String, Int>>, checkActive: () -> Unit) {
-        checkActive()
-        RandomAccessFile(output, "r").use { file ->
-            try {
-                if (tracks.container == VideoContainer.WEBM) WebmInspect.inspect(file.channel) else Mp4Inspect.inspect(file.channel)
-            } catch (failure: StripRejected) {
-                throw PrivacyRejected("Structure: ${failure.message}")
-            }
-        }
-        val expected = describe { it.setDataSource(context, source) }
-        checkActive()
-        val actual = describe { it.setDataSource(output.path) }
-        checkActive()
-        if (actual.location != null) throw PrivacyRejected("Location remains")
-        if (actual.width != expected.width || actual.height != expected.height || actual.rotation != expected.rotation) {
-            throw PrivacyRejected("Geometry changed")
-        }
-        if (expected.durationMs > 0 && kotlin.math.abs(actual.durationMs - expected.durationMs) > 150) {
-            throw PrivacyRejected("Duration ${actual.durationMs} differs from ${expected.durationMs}")
-        }
-        if (!actual.frame) throw PrivacyRejected("No decodable frame")
-        val extractor = MediaExtractor()
-        try {
-            extractor.setDataSource(output.path)
-            val mimes = (0 until extractor.trackCount).map { extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME).orEmpty() }
-            if (mimes.count { it.startsWith("video/") } != 1 || mimes.count { it.startsWith("audio/") } != tracks.audio ||
-                mimes.any { !it.startsWith("video/") && !it.startsWith("audio/") }) {
-                throw PrivacyRejected("Tracks $mimes")
-            }
-            val counts = IntArray(extractor.trackCount)
-            (0 until extractor.trackCount).forEach(extractor::selectTrack)
-            var read = 0
-            while (extractor.sampleTrackIndex >= 0) {
-                if (++read % 64 == 0) checkActive()
-                counts[extractor.sampleTrackIndex]++
-                extractor.advance()
-            }
-            val found = mimes.zip(counts.toList()).sortedWith(compareBy({ it.first }, { it.second }))
-            if (found != written) throw PrivacyRejected("Samples $found differ from written $written")
-        } finally {
-            extractor.release()
-        }
-    }
-
     private fun normal(orientation: Int) = if (orientation == ExifInterface.ORIENTATION_UNDEFINED) ExifInterface.ORIENTATION_NORMAL else orientation
 
     private data class Header(val size: Size, val animated: Boolean)
@@ -177,31 +130,4 @@ internal class PrivacyVerifier(private val context: Context) {
         throw PrivacyRejected("Header unreadable: ${failure.message}")
     }
 
-    private data class Video(val width: String?, val height: String?, val rotation: String?, val durationMs: Long,
-        val location: String?, val frame: Boolean)
-
-    private fun describe(open: (MediaMetadataRetriever) -> Unit): Video {
-        val retriever = MediaMetadataRetriever()
-        return try {
-            open(retriever)
-            fun key(code: Int) = retriever.extractMetadata(code)
-            val duration = retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L
-            val frame = listOf(0L, duration * 500, maxOf(0L, duration * 1000 - 1)).all {
-                val scaled = retriever.getScaledFrameAtTime(it, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, 64, 64)
-                scaled?.recycle()
-                scaled != null
-            }
-            Video(key(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH), key(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT),
-                key(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION),
-                key(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L,
-                key(MediaMetadataRetriever.METADATA_KEY_LOCATION),
-                frame)
-        } catch (failure: OutOfMemoryError) {
-            throw PrivacyRejected("Video unreadable: out of memory")
-        } catch (failure: RuntimeException) {
-            throw PrivacyRejected("Video unreadable: ${failure.message}")
-        } finally {
-            runCatching { retriever.release() }
-        }
-    }
 }

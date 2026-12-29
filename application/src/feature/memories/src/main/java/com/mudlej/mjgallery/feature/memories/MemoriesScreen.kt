@@ -95,7 +95,7 @@ fun MemoriesScreen(
                 MemoriesScreenState.Opening -> Unit
                 MemoriesScreenState.Loading -> MjLoadingState(stringResource(R.string.memories_loading), below)
                 MemoriesScreenState.PermissionRequired ->
-                    MjPermissionState(MjPermissionScope.IMAGES_AND_VIDEOS, onRequestAccess, below)
+                    MjPermissionState(MjPermissionScope.IMAGES, onRequestAccess, below)
                 MemoriesScreenState.Empty -> {
                     val shown = favorites?.takeIf { leading }
                     if (shown == null) MemoriesEmpty(below, chooseAlbums, onChooseAlbums) else BoxWithConstraints(below) {

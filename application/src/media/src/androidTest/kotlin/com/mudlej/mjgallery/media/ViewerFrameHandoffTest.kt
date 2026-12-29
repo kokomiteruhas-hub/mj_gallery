@@ -49,7 +49,7 @@ class ViewerFrameHandoffTest {
             val decoded = cached.toBitmap()
             assertEquals(android.graphics.Color.RED, decoded.getPixel(4, 52))
             assertEquals(android.graphics.Color.BLUE, decoded.getPixel(204, 52))
-            val images = ViewerImages(context, loader, authority, VideoPosterFrames(context))
+            val images = ViewerImages(context, loader, authority)
             assertNull("Even complete grid pixels cannot prove source/HDR fidelity", images.cached(source, 200, 400))
             assertNull("Complete but undersampled pixels must not introduce a fit-quality ramp", images.cached(source, 1080, 2400))
             assertNull(images.cached(source.copy(generationModified = 2), 200, 400))
@@ -72,7 +72,7 @@ class ViewerFrameHandoffTest {
             "hdr.jpg", "image/jpeg", 64, 48, 0, 1, 1, 1, 100)
         try {
             val authority = PreviewTestAuthority().apply { recorded = true }
-            val images = ViewerImages(context, loader, authority, VideoPosterFrames(context))
+            val images = ViewerImages(context, loader, authority)
             val frame = CoilViewerFrame(source, pixels.asImage(), ImageRequest.Builder(context).data("unused").size(1080, 2400).build(),
                 authority, authority.permit)
             instrumentation.runOnMainSync {

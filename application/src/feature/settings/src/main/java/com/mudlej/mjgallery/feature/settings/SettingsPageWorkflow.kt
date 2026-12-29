@@ -54,7 +54,6 @@ internal sealed interface SettingsPageAction {
     data class NavigationAnimations(val enabled: Boolean) : SettingsPageAction
     data class ConfirmTrash(val enabled: Boolean) : SettingsPageAction
     data object AskHowToShare : SettingsPageAction
-    data class CleanSharedVideos(val enabled: Boolean) : SettingsPageAction
     data class Toggle(val toggle: AppToggle, val enabled: Boolean) : SettingsPageAction
     data class Choice(val choice: AppChoice, val value: Enum<*>) : SettingsPageAction
     data class DoubleTap(val steps: Boolean, val zoom: DoubleTapZoom) : SettingsPageAction
@@ -123,7 +122,6 @@ internal class SettingsPageViewModel @Inject constructor(
 
     fun setConfirmTrash(enabled: Boolean) = admit(SettingsPageAction.ConfirmTrash(enabled))
 
-    fun setCleanSharedVideos(enabled: Boolean) = admit(SettingsPageAction.CleanSharedVideos(enabled))
 
     fun setToggle(toggle: AppToggle, enabled: Boolean) = admit(SettingsPageAction.Toggle(toggle, enabled))
 
@@ -163,7 +161,6 @@ internal class SettingsPageViewModel @Inject constructor(
                 is SettingsPageAction.NavigationAnimations -> store.updateNavigationAnimations(action.enabled)
                 is SettingsPageAction.ConfirmTrash -> store.updateConfirmTrash(action.enabled)
                 SettingsPageAction.AskHowToShare -> store.updateShareChoice(null)
-                is SettingsPageAction.CleanSharedVideos -> store.updateCleanSharedVideos(action.enabled)
                 is SettingsPageAction.Toggle -> store.updateToggle(action.toggle, action.enabled)
                 is SettingsPageAction.Choice -> store.updateChoice(action.choice, action.value)
                 is SettingsPageAction.DoubleTap -> store.updateDoubleTapZoom(action.steps, action.zoom)
@@ -236,7 +233,6 @@ fun SettingsPageRoute(
             navigationAnimations = preferences.navigationAnimations,
             confirmTrash = preferences.confirmTrash,
             askHowToShare = preferences.shareChoice == null,
-            cleanSharedVideos = preferences.cleanSharedVideos,
             albumsLayout = preferences.albumsLayout,
             albumsGridDensity = preferences.albumsGridDensity,
             expandedAlbumsGridDensity = preferences.expandedAlbumsGridDensity,
@@ -260,7 +256,6 @@ fun SettingsPageRoute(
             onSetNavigationAnimations = model::setNavigationAnimations,
             onSetConfirmTrash = model::setConfirmTrash,
             onSetAskHowToShare = model::setAskHowToShare,
-            onSetCleanSharedVideos = model::setCleanSharedVideos,
             onSetToggle = model::setToggle,
             onSelectChoice = model::selectChoice,
             onSetDoubleTap = model::setDoubleTap,

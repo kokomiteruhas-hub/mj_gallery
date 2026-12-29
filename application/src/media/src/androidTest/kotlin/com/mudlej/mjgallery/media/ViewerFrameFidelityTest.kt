@@ -53,7 +53,7 @@ class ViewerFrameFidelityTest {
             val key = PreviewSource(source.key, source.generationModified, source.size, 48).identity.canonicalKey +
                 previewVersionSuffix(authority.permit.volumeVersion)
             loader.memoryCache?.set(MemoryCache.Key(key), MemoryCache.Value(thumbnail.asImage()))
-            val images = ViewerImages(context, loader, authority, VideoPosterFrames(context))
+            val images = ViewerImages(context, loader, authority)
             assertNull("Full dimensions do not establish source/HDR fidelity for a persisted thumbnail",
                 images.cached(source, 1080, 2400))
             val fit = images.prepare(source, 1080, 2400).getOrNull() as CoilViewerFrame

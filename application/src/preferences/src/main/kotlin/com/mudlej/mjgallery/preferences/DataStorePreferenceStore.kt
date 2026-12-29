@@ -214,9 +214,6 @@ internal class DataStorePreferenceStore(
         if (choice == null) it.remove(Keys.shareChoice) else it[Keys.shareChoice] = choice.name
     }
 
-    override suspend fun updateCleanSharedVideos(
-        enabled: Boolean,
-    ): Either<PreferenceUpdateFailure, Unit> = update { it[Keys.cleanSharedVideos] = enabled }
 
     override suspend fun updateToggle(
         toggle: AppToggle,
@@ -339,7 +336,6 @@ internal class DataStorePreferenceStore(
             navigationAnimations = stored[Keys.navigationAnimations] ?: true,
             confirmTrash = stored[Keys.confirmTrash] ?: true,
             shareChoice = stored[Keys.shareChoice]?.let { value -> ShareChoice.entries.firstOrNull { it.name == value } },
-            cleanSharedVideos = stored[Keys.cleanSharedVideos] ?: false,
             hideTipShown = (stored[Keys.hideTipShown] ?: 0).coerceAtLeast(0),
             hideTipEnabled = stored[Keys.hideTipEnabled] ?: true,
             firstFavoriteShown = stored[Keys.firstFavoriteShown] ?: false,
@@ -406,7 +402,6 @@ internal class DataStorePreferenceStore(
         val navigationAnimations = booleanPreferencesKey("navigation_animations")
         val confirmTrash = booleanPreferencesKey("confirm_trash")
         val shareChoice = stringPreferencesKey("share_choice")
-        val cleanSharedVideos = booleanPreferencesKey("clean_shared_videos")
         val hideTipShown = intPreferencesKey("hide_tip_shown")
         val hideTipEnabled = booleanPreferencesKey("hide_tip_enabled")
         val firstFavoriteShown = booleanPreferencesKey("first_favorite_shown")

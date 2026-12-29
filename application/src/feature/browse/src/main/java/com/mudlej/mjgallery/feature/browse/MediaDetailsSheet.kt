@@ -4,14 +4,12 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material.icons.rounded.Place
 import androidx.compose.material.icons.rounded.PhotoCamera
 import androidx.compose.material.icons.rounded.Event
-import androidx.compose.material.icons.rounded.Videocam
 import androidx.compose.material.icons.rounded.Image
 import androidx.compose.material.icons.automirrored.rounded.InsertDriveFile
 import androidx.compose.material.icons.Icons
 import android.Manifest
 import android.provider.MediaStore
 import android.text.BidiFormatter
-import android.text.format.DateUtils
 import android.text.format.Formatter
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -43,7 +41,6 @@ import com.mudlej.mjgallery.design.MjDetailsSection
 import com.mudlej.mjgallery.design.MjDetailsSheet
 import com.mudlej.mjgallery.design.ltrIsolated
 import com.mudlej.mjgallery.design.withoutBidiControls
-import com.mudlej.mjgallery.domain.media.HdrFormat
 import com.mudlej.mjgallery.domain.media.ImageOrientation
 import com.mudlej.mjgallery.domain.media.LocationDetails
 import com.mudlej.mjgallery.domain.media.MediaDetails
@@ -105,29 +102,6 @@ private fun MediaDetailsSections(details: MediaDetails, primaryVolume: Boolean, 
             MjDetail(stringResource(R.string.browse_details_orientation), image.orientation?.let { orientation(it, integers) }),
         ))
     }
-    details.video?.let { video ->
-        MjDetailsSection(stringResource(R.string.browse_details_section_video), icon = Icons.Rounded.Videocam, rows = listOf(
-            MjDetail(stringResource(R.string.browse_details_duration), video.durationMillis?.let {
-                DateUtils.formatElapsedTime(it / 1_000L) }, ltr = true),
-            MjDetail(stringResource(R.string.browse_details_resolution), resolution(video.width, video.height, integers), ltr = true),
-            MjDetail(stringResource(R.string.browse_details_rotation), video.rotationDegrees?.takeIf { it != 0 }?.let {
-                stringResource(R.string.browse_details_degrees, integers.format(it)) }),
-            MjDetail(stringResource(R.string.browse_details_frame_rate), video.frameRate?.let {
-                stringResource(R.string.browse_details_frame_rate_value, detailNumber(it, locale, 2)) }),
-            MjDetail(stringResource(R.string.browse_details_bitrate), video.bitrate?.let {
-                if (it >= 1_000_000L) stringResource(R.string.browse_details_bitrate_mbps, detailNumber(it / 1_000_000.0, locale, 1))
-                else stringResource(R.string.browse_details_bitrate_kbps, integers.format(it / 1_000L))
-            }),
-            MjDetail(stringResource(R.string.browse_details_video_codec), video.videoCodec, ltr = true),
-            MjDetail(stringResource(R.string.browse_details_hdr), video.hdr?.let(::hdrName), ltr = true),
-            MjDetail(stringResource(R.string.browse_details_color), video.colorStandard, ltr = true),
-            MjDetail(stringResource(R.string.browse_details_audio), video.audioCodecs?.let {
-                if (it.isEmpty()) stringResource(R.string.browse_details_audio_none)
-                else bidi.unicodeWrap(withoutBidiControls(it.joinToString(", ")))
-            }),
-            MjDetail(stringResource(R.string.browse_details_audio_tracks), video.audioTracks?.takeIf { it > 1 }?.let(integers::format)),
-        ))
-    }
     val dates = details.dates
     MjDetailsSection(stringResource(R.string.browse_details_section_dates), icon = Icons.Rounded.Event, rows = listOf(
         MjDetail(stringResource(R.string.browse_details_taken), dates.taken?.let {
@@ -179,8 +153,3 @@ private fun orientation(value: ImageOrientation, numbers: NumberFormat): String 
     else -> stringResource(R.string.browse_details_orientation_rotated, numbers.format(value.degrees))
 }
 
-private fun hdrName(format: HdrFormat): String = when (format) {
-    HdrFormat.HDR10 -> "HDR10"
-    HdrFormat.HLG -> "HLG"
-    HdrFormat.DOLBY_VISION -> "Dolby Vision"
-}

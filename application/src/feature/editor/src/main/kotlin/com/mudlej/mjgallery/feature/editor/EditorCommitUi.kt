@@ -60,8 +60,6 @@ import com.mudlej.mjgallery.library.EditCommitMode
 import com.mudlej.mjgallery.media.edit.EditFailure
 import com.mudlej.mjgallery.media.edit.EditWarning
 import com.mudlej.mjgallery.media.edit.HideStyle
-import com.mudlej.mjgallery.media.edit.VideoSavePlan
-import com.mudlej.mjgallery.media.edit.videoFormatName
 
 interface CommitActions {
     fun chooseCopy()
@@ -87,10 +85,8 @@ interface CommitActions {
 internal class SaveFacts(
     val warnings: Set<EditWarning>,
     val replace: ReplaceOffer,
-    val video: Boolean,
     val location: ReplaceLocation = ReplaceLocation.NONE,
     val metadata: EditMetadataPolicy = EditMetadataPolicy.KEEP,
-    val output: VideoSavePlan? = null,
     val hidden: Set<HideStyle> = emptySet(),
 ) {
     val visibleWarnings: Set<EditWarning>
@@ -99,25 +95,22 @@ internal class SaveFacts(
 
 @Composable
 internal fun EditorCommitUi(stage: EditorCommitStage, facts: SaveFacts?, confirmingDiscard: Boolean, actions: CommitActions) {
-    val video = facts?.video == true
     EditorConsentLauncher(stage, actions)
     EditorTrashLauncher(stage, actions)
     when (stage) {
         EditorCommitStage.Choosing -> if (facts != null) EditorCommitSheet(facts, actions)
         EditorCommitStage.RequestingConsent, EditorCommitStage.ConsentPending ->
             EditorProgress(stringResource(R.string.editor_waiting_android), null, null)
-        is EditorCommitStage.Exporting -> EditorProgress(stringResource(if (video) R.string.editor_video_exporting
-            else R.string.editor_exporting), stage.percent, actions::cancelExport)
-        is EditorCommitStage.Saving, is EditorCommitStage.Committing -> EditorProgress(stringResource(if (video) R.string.editor_video_committing
-            else R.string.editor_committing), null, null)
-        is EditorCommitStage.Failed -> EditorFailureDialog(stage, video, actions::dismissCommit, actions::saveAsJpeg)
+        is EditorCommitStage.Exporting -> EditorProgress(stringResource(R.string.editor_exporting), stage.percent, actions::cancelExport)
+        is EditorCommitStage.Saving, is EditorCommitStage.Committing -> EditorProgress(stringResource(R.string.editor_committing), null, null)
+        is EditorCommitStage.Failed -> EditorFailureDialog(stage, actions::dismissCommit, actions::saveAsJpeg)
         EditorCommitStage.Removing, is EditorCommitStage.AwaitingTrash -> EditorProgress(stringResource(R.string.editor_removing_original), null, null)
         is EditorCommitStage.Kept -> EditorKeptDialog(stage, actions)
         else -> Unit
     }
     if (confirmingDiscard) AlertDialog(onDismissRequest = actions::keepEditing,
         title = { Text(stringResource(R.string.editor_discard_title)) },
-        text = { Text(stringResource(if (video) R.string.editor_video_discard_message else R.string.editor_discard_message)) },
+        text = { Text(stringResource(R.string.editor_discard_message)) },
         confirmButton = { TextButton(onClick = actions::confirmDiscard) { Text(stringResource(R.string.editor_discard)) } },
         dismissButton = { TextButton(onClick = actions::keepEditing) { Text(stringResource(R.string.editor_keep_editing)) } })
 }
@@ -194,7 +187,6 @@ private fun SaveFacts.replaceDetail(denied: Boolean, granted: Boolean): Int? = w
     is ReplaceOffer.Available -> if (offer.mode == EditCommitMode.CONVERT) when {
         denied -> R.string.editor_replace_convert_location_denied
         !granted -> R.string.editor_replace_convert_location_needed
-        video -> R.string.editor_video_replace_convert_detail
         else -> R.string.editor_replace_convert_detail
     } else when {
         denied -> R.string.editor_replace_location_denied
@@ -227,12 +219,11 @@ private fun EditorCommitSheet(facts: SaveFacts, actions: CommitActions) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(warning.text(facts.video), facts.named(warning, LocalResources.current.configuration.locales[0])),
+                        Text(stringResource(warning.text(), named(warning, LocalResources.current.configuration.locales[0])),
                             Modifier.testTag("editor-warning-${warning.name}"),
                             style = MaterialTheme.typography.bodyMedium)
                         if (warning == EditWarning.LOCATION_NOT_READABLE) {
-                            Text(stringResource(if (facts.video) R.string.editor_video_location_message
-                                else R.string.editor_location_message), style = MaterialTheme.typography.bodySmall,
+                            Text(stringResource(R.string.editor_location_message), style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
                             TextButton(onClick = { location.launch(Manifest.permission.ACCESS_MEDIA_LOCATION) }) {
                                 Text(stringResource(R.string.editor_allow))
@@ -288,7 +279,7 @@ private fun EditorProgress(text: String, percent: Int?, onCancel: (() -> Unit)?)
 }
 
 @Composable
-private fun EditorFailureDialog(stage: EditorCommitStage.Failed, video: Boolean, onDismiss: () -> Unit, onJpeg: () -> Unit) {
+private fun EditorFailureDialog(stage: EditorCommitStage.Failed, onDismiss: () -> Unit, onJpeg: () -> Unit) {
     val context = LocalContext.current
     fun size(bytes: Long) = BidiFormatter.getInstance().unicodeWrap(Formatter.formatShortFileSize(context, bytes))
     val reason = when (val failure = stage.failure) {
@@ -297,10 +288,10 @@ private fun EditorFailureDialog(stage: EditorCommitStage.Failed, video: Boolean,
                 size(failure.requiredBytes), size(failure.availableBytes)) else stringResource(R.string.editor_failure_no_memory_plain)
             EditFailure.NO_SPACE -> if (failure.requiredBytes > 0) stringResource(R.string.editor_failure_no_space,
                 size(failure.requiredBytes), size(failure.availableBytes)) else stringResource(R.string.editor_failure_no_space_plain)
-            else -> stringResource(failure.failure.text(video))
+            else -> stringResource(failure.failure.text())
         }
-        is EditorFailure.Commit -> stringResource(failure.failure.text(video))
-        EditorFailure.Lost -> stringResource(if (video) R.string.editor_video_failure_lost else R.string.editor_failure_lost)
+        is EditorFailure.Commit -> stringResource(failure.failure.text())
+        EditorFailure.Lost -> stringResource(R.string.editor_failure_lost)
     }
     val kept = when {
         stage.failure == EditorFailure.Lost -> null
@@ -321,60 +312,40 @@ private fun EditorFailureDialog(stage: EditorCommitStage.Failed, video: Boolean,
         })
 }
 
-private fun SaveFacts.named(warning: EditWarning, locale: Locale): String {
-    if (warning == EditWarning.FRAMES_DROPPED) return ltrIsolated(NumberFormat.getIntegerInstance(locale).format(output?.frameRate ?: 0))
-    if (warning == EditWarning.DEPTH_REDUCED) return NumberFormat.getIntegerInstance(locale).format(8)
-    val mimeType = when (warning) {
-        EditWarning.FORMAT_CONVERSION -> output?.mimeType
-        EditWarning.VIDEO_REENCODED -> output?.videoMimeType
-        EditWarning.AUDIO_REENCODED -> output?.audioMimeType
-        else -> null
-    }
-    return ltrIsolated(videoFormatName(mimeType ?: "video/mp4"))
-}
+private fun named(warning: EditWarning, locale: Locale): String =
+    if (warning == EditWarning.DEPTH_REDUCED) NumberFormat.getIntegerInstance(locale).format(8) else ""
 
-private fun SaveFacts.formatName(): String = ltrIsolated(videoFormatName(output?.mimeType ?: "video/mp4"))
-
-internal fun EditWarning.text(video: Boolean = false): Int = when (this) {
-    EditWarning.FORMAT_CONVERSION -> if (video) R.string.editor_video_warning_format else R.string.editor_warning_format
-    EditWarning.HDR_NOT_KEPT -> if (video) R.string.editor_video_warning_hdr else R.string.editor_warning_hdr
+internal fun EditWarning.text(): Int = when (this) {
+    EditWarning.FORMAT_CONVERSION -> R.string.editor_warning_format
+    EditWarning.HDR_NOT_KEPT -> R.string.editor_warning_hdr
     EditWarning.MOTION_NOT_KEPT -> R.string.editor_warning_motion
     EditWarning.DEPTH_REDUCED -> R.string.editor_warning_depth
     EditWarning.EXTRA_METADATA_NOT_KEPT -> R.string.editor_warning_metadata
-    EditWarning.LOCATION_NOT_READABLE -> if (video) R.string.editor_video_warning_location else R.string.editor_warning_location
+    EditWarning.LOCATION_NOT_READABLE -> R.string.editor_warning_location
     EditWarning.COLOURS_REDUCED -> R.string.editor_animated_warning_colours
     EditWarning.EXTRA_BLOCKS_NOT_KEPT -> R.string.editor_animated_warning_blocks
-    EditWarning.VIDEO_REENCODED -> R.string.editor_video_warning_video_codec
-    EditWarning.AUDIO_REENCODED -> R.string.editor_video_warning_audio_codec
-    EditWarning.DATE_NOT_KEPT -> R.string.editor_video_warning_date_lost
-    EditWarning.LOCATION_NOT_KEPT -> R.string.editor_video_warning_location_lost
     EditWarning.TRANSPARENCY_AS_PNG -> R.string.editor_warning_transparency_png
     EditWarning.TRANSPARENCY_NOT_KEPT -> R.string.editor_warning_transparency_lost
-    EditWarning.SPEED_REENCODED -> R.string.editor_video_warning_speed
-    EditWarning.FRAMES_DROPPED -> R.string.editor_video_warning_frames
 }
 
-private fun EditFailure.text(video: Boolean): Int = when (this) {
-    EditFailure.UNSUPPORTED -> if (video) R.string.editor_video_failure_unsupported else R.string.editor_failure_unsupported
-    EditFailure.UNREADABLE -> if (video) R.string.editor_video_failure_unreadable else R.string.editor_failure_unreadable
-    EditFailure.SOURCE_CHANGED -> if (video) R.string.editor_video_failure_source_changed else R.string.editor_failure_source_changed
+private fun EditFailure.text(): Int = when (this) {
+    EditFailure.UNSUPPORTED -> R.string.editor_failure_unsupported
+    EditFailure.UNREADABLE -> R.string.editor_failure_unreadable
+    EditFailure.SOURCE_CHANGED -> R.string.editor_failure_source_changed
     EditFailure.NO_MEMORY -> R.string.editor_failure_no_memory_plain
     EditFailure.NO_SPACE -> R.string.editor_failure_no_space_plain
-    EditFailure.ENCODE_FAILED -> if (video) R.string.editor_video_failure_encode else R.string.editor_failure_encode
-    EditFailure.VERIFY_FAILED -> if (video) R.string.editor_video_failure_verify else R.string.editor_failure_verify
-    EditFailure.UNDECODABLE -> R.string.editor_video_failure_undecodable
-    EditFailure.AUDIO_UNDECODABLE -> R.string.editor_video_failure_audio_undecodable
+    EditFailure.ENCODE_FAILED -> R.string.editor_failure_encode
+    EditFailure.VERIFY_FAILED -> R.string.editor_failure_verify
 }
 
-private fun EditCommitFailure.text(video: Boolean): Int = when (this) {
-    EditCommitFailure.SOURCE_CHANGED -> if (video) R.string.editor_video_failure_source_changed else R.string.editor_failure_source_changed
-    EditCommitFailure.SOURCE_UNAVAILABLE ->
-        if (video) R.string.editor_video_failure_source_unavailable else R.string.editor_failure_source_unavailable
+private fun EditCommitFailure.text(): Int = when (this) {
+    EditCommitFailure.SOURCE_CHANGED -> R.string.editor_failure_source_changed
+    EditCommitFailure.SOURCE_UNAVAILABLE -> R.string.editor_failure_source_unavailable
     EditCommitFailure.NO_SPACE -> R.string.editor_failure_no_space_plain
     EditCommitFailure.WRITE_DENIED -> R.string.editor_failure_denied
     EditCommitFailure.PROVIDER_FAILED -> R.string.editor_failure_provider
-    EditCommitFailure.VERIFY_FAILED -> if (video) R.string.editor_video_failure_verify else R.string.editor_failure_verify
-    EditCommitFailure.BUSY -> if (video) R.string.editor_video_failure_busy else R.string.editor_failure_busy
+    EditCommitFailure.VERIFY_FAILED -> R.string.editor_failure_verify
+    EditCommitFailure.BUSY -> R.string.editor_failure_busy
     EditCommitFailure.INTERRUPTED -> R.string.editor_failure_interrupted
     EditCommitFailure.FOLDER_LOCKED -> R.string.editor_failure_folder_locked
 }

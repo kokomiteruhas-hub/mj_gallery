@@ -51,7 +51,6 @@ REQUIRED_CATALOG_VERSIONS = {
     "paging": "3.5.0",
     "coil": "3.5.0",
     "telephoto": "0.19.0",
-    "media3": "1.11.0",
     "gif": "1.2.32",
     "exifinterface": "1.4.2",
     "heifwriter": "1.2.0",

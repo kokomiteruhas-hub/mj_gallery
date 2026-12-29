@@ -56,7 +56,6 @@ internal fun memoryStoryLabels(state: MemoryStoryState, formats: MemoryStoryForm
         state.unavailable -> stringResource(R.string.memories_story_unavailable)
         else -> stringResource(
             when (item.storyKind()) {
-                StoryMediaKind.VIDEO -> R.string.memories_story_video
                 StoryMediaKind.GIF -> R.string.memories_story_animation
                 StoryMediaKind.STILL -> R.string.memories_story_photo
             },

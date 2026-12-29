@@ -14,36 +14,20 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class MediaAccessKind { IMAGE, VIDEO }
+enum class MediaAccessKind { IMAGE }
 
+/** Images only: video access is never requested, so video rows stay hidden. */
 fun classifyMediaAccess(
     sdk: Int,
     imageGranted: Boolean,
-    videoGranted: Boolean,
     selectedGranted: Boolean,
 ): MediaAccessScope {
-    if (sdk <= Build.VERSION_CODES.S_V2) {
-        val grant = if (imageGranted || videoGranted) MediaGrant.FULL else MediaGrant.DENIED
-        return MediaAccessScope(grant, grant)
+    val images = when {
+        imageGranted -> MediaGrant.FULL
+        sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE && selectedGranted -> MediaGrant.SELECTED
+        else -> MediaGrant.DENIED
     }
-    if (sdk == Build.VERSION_CODES.TIRAMISU) {
-        return MediaAccessScope(
-            images = if (imageGranted) MediaGrant.FULL else MediaGrant.DENIED,
-            videos = if (videoGranted) MediaGrant.FULL else MediaGrant.DENIED,
-        )
-    }
-    return MediaAccessScope(
-        images = when {
-            imageGranted -> MediaGrant.FULL
-            selectedGranted -> MediaGrant.SELECTED
-            else -> MediaGrant.DENIED
-        },
-        videos = when {
-            videoGranted -> MediaGrant.FULL
-            selectedGranted -> MediaGrant.SELECTED
-            else -> MediaGrant.DENIED
-        },
-    )
+    return MediaAccessScope(images = images, videos = MediaGrant.DENIED)
 }
 
 fun permissionsForMediaAccessRequest(sdk: Int, kinds: Set<MediaAccessKind>): Array<String> {
@@ -51,7 +35,6 @@ fun permissionsForMediaAccessRequest(sdk: Int, kinds: Set<MediaAccessKind>): Arr
     if (sdk <= Build.VERSION_CODES.S_V2) return arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)
     return buildList {
         if (MediaAccessKind.IMAGE in kinds) add(Manifest.permission.READ_MEDIA_IMAGES)
-        if (MediaAccessKind.VIDEO in kinds) add(Manifest.permission.READ_MEDIA_VIDEO)
         if (sdk >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             add(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)
         }
@@ -69,12 +52,11 @@ class AndroidMediaPermissionGateway @Inject constructor(
     override fun currentScope(): MediaAccessScope {
         if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2) {
             val shared = granted(Manifest.permission.READ_EXTERNAL_STORAGE)
-            return classifyMediaAccess(Build.VERSION.SDK_INT, shared, shared, false)
+            return classifyMediaAccess(Build.VERSION.SDK_INT, shared, false)
         }
         return classifyMediaAccess(
             sdk = Build.VERSION.SDK_INT,
             imageGranted = granted(Manifest.permission.READ_MEDIA_IMAGES),
-            videoGranted = granted(Manifest.permission.READ_MEDIA_VIDEO),
             selectedGranted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE &&
                 granted(Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED),
         )

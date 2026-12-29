@@ -20,12 +20,10 @@ import com.mudlej.mjgallery.library.MediaStoreGateway
 import com.mudlej.mjgallery.library.MountedVolumeGateway
 import com.mudlej.mjgallery.library.ShareLockStore
 import com.mudlej.mjgallery.library.TimelineReaderFailure
-import com.mudlej.mjgallery.media.edit.EditFailure
 import com.mudlej.mjgallery.media.edit.EditInbox
 import com.mudlej.mjgallery.media.edit.ImportOutcome
 import com.mudlej.mjgallery.media.edit.ImportProgress
 import com.mudlej.mjgallery.media.edit.ImportRefusal
-import com.mudlej.mjgallery.media.edit.VideoEditEngine
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -39,7 +37,6 @@ class ExternalEditSources @Inject constructor(
     private val management: MediaManagementGateway,
     private val mounts: MountedVolumeGateway,
     private val eligibility: EditorEligibility,
-    private val videos: VideoEditEngine,
     internal val hidden: HiddenMedia,
     private val locks: ShareLockStore,
     val inbox: EditInbox,
@@ -48,7 +45,7 @@ class ExternalEditSources @Inject constructor(
 
     suspend fun view(uri: Uri?, secure: Boolean = false, picked: Boolean = false): ViewTarget {
         if (picked && (uri == null || pickedHidden(uri))) return ViewTarget.Refused
-        val outcome = ExternalEditResolver(ownEditAuthorities(context.packageName), Source(uri), { true }, { null })
+        val outcome = ExternalEditResolver(ownEditAuthorities(context.packageName), Source(uri), { true })
             .resolve(uri?.editUri())
         val tile = ((outcome as? ExternalEditOutcome.Open)?.item as? EditSubject.Library)?.tile
         if (tile == null) {
@@ -76,8 +73,7 @@ class ExternalEditSources @Inject constructor(
                 MediaStore.MediaColumns.DATE_ADDED), null, null, null).let(::checkNotNull).use { cursor ->
                 check(cursor.moveToFirst())
                 val volume = cursor.getString(0)
-                val kind = if ("video" in uri.pathSegments) MediaKind.VIDEO else MediaKind.IMAGE
-                val key = checkNotNull(MediaKey.create(volume, kind, ContentUris.parseId(uri)).getOrNull())
+                val key = checkNotNull(MediaKey.create(volume, MediaKind.IMAGE, ContentUris.parseId(uri)).getOrNull())
                 val album = cursor.getString(1)?.let { AlbumId(volume, it) }
                 checkNotNull(hidden.isMarkedHidden(key, cursor.getLong(2), album).getOrNull())
             }
@@ -89,10 +85,9 @@ class ExternalEditSources @Inject constructor(
 
     private suspend fun newestIn(folder: String?): Uri? = context.contentResolver.query(
         MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL),
-        arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.VOLUME_NAME, MediaStore.Files.FileColumns.MEDIA_TYPE,
+        arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.VOLUME_NAME,
             MediaStore.MediaColumns.RELATIVE_PATH, MediaStore.MediaColumns.DATE_ADDED),
-        "${MediaStore.Files.FileColumns.MEDIA_TYPE} IN " +
-            "(${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}, ${MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO})" +
+        "${MediaStore.Files.FileColumns.MEDIA_TYPE} = ${MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE}" +
             if (folder == null) "" else " AND ${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
         folder?.let { arrayOf(it) },
         "${MediaStore.MediaColumns.DATE_ADDED} DESC, ${MediaStore.MediaColumns._ID} DESC",
@@ -100,11 +95,10 @@ class ExternalEditSources @Inject constructor(
         while (cursor.moveToNext()) {
             val id = cursor.getLong(0)
             val volume = cursor.getString(1) ?: continue
-            val video = cursor.getInt(2) == MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO
-            val key = MediaKey.create(volume, if (video) MediaKind.VIDEO else MediaKind.IMAGE, id).getOrNull() ?: continue
-            val album = cursor.getString(3)?.let { AlbumId(volume, it) }
-            if (checkNotNull(hidden.isMarkedHidden(key, cursor.getLong(4), album).getOrNull())) continue
-            return@use if (video) MediaStore.Video.Media.getContentUri(volume, id) else MediaStore.Images.Media.getContentUri(volume, id)
+            val key = MediaKey.create(volume, MediaKind.IMAGE, id).getOrNull() ?: continue
+            val album = cursor.getString(2)?.let { AlbumId(volume, it) }
+            if (checkNotNull(hidden.isMarkedHidden(key, cursor.getLong(3), album).getOrNull())) continue
+            return@use MediaStore.Images.Media.getContentUri(volume, id)
         }
         null
     }
@@ -115,20 +109,10 @@ class ExternalEditSources @Inject constructor(
             is ImportOutcome.Imported -> resolver(null).check(imported.subject)
         }
 
-    private fun resolver(uri: Uri?) = ExternalEditResolver(ownEditAuthorities(context.packageName), Source(uri), eligibility::canEdit, ::probe)
-
-    private suspend fun probe(subject: EditSubject): ExternalEditRefusal? {
-        if (subject.kind != MediaKind.VIDEO) return null
-        return when (videos.check(subject)?.failure) {
-            null -> null
-            EditFailure.UNDECODABLE -> ExternalEditRefusal.CANNOT_PLAY
-            EditFailure.UNREADABLE -> ExternalEditRefusal.UNREADABLE
-            else -> ExternalEditRefusal.FORMAT
-        }
-    }
+    private fun resolver(uri: Uri?) = ExternalEditResolver(ownEditAuthorities(context.packageName), Source(uri), eligibility::canEdit)
 
     private inner class Source(private val uri: Uri?) : ExternalEditSource {
-        override suspend fun access() = permissions.currentScope().let { EditAccess(management.requiresGrant(), it.images, it.videos) }
+        override suspend fun access() = permissions.currentScope().let { EditAccess(management.requiresGrant(), it.images) }
 
         override suspend fun documentMediaUri(): EditUri? = withContext(Dispatchers.IO) {
             try {
@@ -164,7 +148,6 @@ class ExternalEditSources @Inject constructor(
         override suspend fun locate(volume: String, path: MediaPath, id: Long): LocatedMedia? = withContext(Dispatchers.IO) {
             val collection = when (path) {
                 MediaPath.IMAGES -> MediaStore.Images.Media.getContentUri(volume, id)
-                MediaPath.VIDEO -> MediaStore.Video.Media.getContentUri(volume, id)
                 MediaPath.FILES -> MediaStore.Files.getContentUri(volume, id)
             }
             val projection = path.kind?.let { arrayOf(MediaStore.MediaColumns.VOLUME_NAME) }
@@ -175,7 +158,6 @@ class ExternalEditSources @Inject constructor(
                     val name = cursor.getString(0) ?: return@use null
                     val kind = path.kind ?: when (cursor.getInt(1)) {
                         MediaStore.Files.FileColumns.MEDIA_TYPE_IMAGE -> MediaKind.IMAGE
-                        MediaStore.Files.FileColumns.MEDIA_TYPE_VIDEO -> MediaKind.VIDEO
                         else -> null
                     }
                     LocatedMedia(name, kind)

@@ -367,12 +367,11 @@ class EditorCommitTest {
 
     @Test fun `Remove metadata hides the location warning and Replace still asks for location access`() {
         val warnings = setOf(EditWarning.LOCATION_NOT_READABLE, EditWarning.FORMAT_CONVERSION)
-        val keeping = SaveFacts(warnings, ReplaceOffer.Available(EditCommitMode.REPLACE), video = true)
+        val keeping = SaveFacts(warnings, ReplaceOffer.Available(EditCommitMode.REPLACE))
         assertEquals(warnings, keeping.visibleWarnings)
-        val removing = SaveFacts(warnings, ReplaceOffer.Available(EditCommitMode.REPLACE), video = true,
-            metadata = EditMetadataPolicy.REMOVE)
+        val removing = SaveFacts(warnings, ReplaceOffer.Available(EditCommitMode.REPLACE), metadata = EditMetadataPolicy.REMOVE)
         assertEquals(setOf(EditWarning.FORMAT_CONVERSION), removing.visibleWarnings)
-        val copy = SaveFacts(warnings, ReplaceOffer.CopyOnly, video = false, metadata = EditMetadataPolicy.REMOVE)
+        val copy = SaveFacts(warnings, ReplaceOffer.CopyOnly, metadata = EditMetadataPolicy.REMOVE)
         assertEquals(setOf(EditWarning.FORMAT_CONVERSION), copy.visibleWarnings)
         val model = edited()
         model.requestSave()

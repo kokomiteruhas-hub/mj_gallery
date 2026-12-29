@@ -71,7 +71,7 @@ class StoryZoomTest {
         loader.memoryCache?.set(MemoryCache.Key(CACHE_KEY), MemoryCache.Value(decoded))
         val authority = PreviewTestAuthority().apply { recorded = true }
         frame = CoilViewerFrame(source, decoded, request, authority, authority.permit)
-        images = ViewerImages(context, loader, authority, VideoPosterFrames(context))
+        images = ViewerImages(context, loader, authority)
     }
 
     @After

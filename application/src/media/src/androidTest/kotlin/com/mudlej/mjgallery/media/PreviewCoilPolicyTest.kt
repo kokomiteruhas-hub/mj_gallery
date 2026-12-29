@@ -14,18 +14,13 @@ import org.junit.runner.RunWith
 @RunWith(AndroidJUnit4::class)
 class PreviewCoilPolicyTest {
     @Test
-    fun imagesAndVideoPostersUseTheSingletonCacheWithoutCachingVideoBytes() {
+    fun imagesUseTheSingletonCache() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val image = source(MediaKind.IMAGE).imageRequest(context) {}
-        val video = source(MediaKind.VIDEO).imageRequest(context) {}
 
         assertEquals(CachePolicy.ENABLED, image.diskCachePolicy)
-        assertEquals(CachePolicy.ENABLED, video.diskCachePolicy)
-        assertTrue(video.data is PreviewSource)
         assertEquals(source(MediaKind.IMAGE).identity.canonicalKey, image.memoryCacheKey)
         assertEquals(image.memoryCacheKey, image.diskCacheKey)
-        assertEquals(source(MediaKind.VIDEO).identity.canonicalKey, video.memoryCacheKey)
-        assertEquals(video.memoryCacheKey, video.diskCacheKey)
     }
 
     @Test

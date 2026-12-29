@@ -106,7 +106,7 @@ fun SearchRoute(
     val access = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { model.permissionResult() }
     val requestAccess = {
         val permissions = permissionsForMediaAccessRequest(android.os.Build.VERSION.SDK_INT,
-            setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO))
+            setOf(MediaAccessKind.IMAGE))
         if (permissions.isNotEmpty()) access.launch(permissions)
     }
     val loaded by preferenceStore.state.collectAsStateWithLifecycle(PreferenceLoadState.Ready(initialPreferences))

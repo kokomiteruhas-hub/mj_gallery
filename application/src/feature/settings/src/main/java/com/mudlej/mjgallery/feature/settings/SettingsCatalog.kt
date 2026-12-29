@@ -100,12 +100,6 @@ internal object SettingsCatalog {
             keywordsResource = R.string.settings_keywords_ask_share,
         ),
         SettingCatalogItem(
-            target = SettingTarget.CLEAN_SHARED_VIDEOS,
-            titleResource = R.string.settings_clean_videos,
-            summaryResource = R.string.settings_clean_videos_summary,
-            keywordsResource = R.string.settings_keywords_clean_videos,
-        ),
-        SettingCatalogItem(
             target = SettingTarget.START_PAGE,
             titleResource = R.string.settings_start_page,
             summaryResource = R.string.settings_start_page_summary,
@@ -154,28 +148,10 @@ internal object SettingsCatalog {
             keywordsResource = R.string.settings_keywords_browsing_extras,
         ),
         SettingCatalogItem(
-            target = SettingTarget.VIDEO_START,
-            titleResource = R.string.settings_video_start,
-            summaryResource = R.string.settings_video_start_summary,
-            keywordsResource = R.string.settings_keywords_video,
-        ),
-        SettingCatalogItem(
-            target = SettingTarget.VIDEO_RESUME,
-            titleResource = R.string.settings_video_resume,
-            summaryResource = R.string.settings_video_resume_summary,
-            keywordsResource = R.string.settings_keywords_video,
-        ),
-        SettingCatalogItem(
             target = SettingTarget.SEEK_STEP,
             titleResource = R.string.settings_seek_step,
             summaryResource = R.string.settings_seek_step_summary,
-            keywordsResource = R.string.settings_keywords_video,
-        ),
-        SettingCatalogItem(
-            target = SettingTarget.VIDEO_KEEP_SCREEN_ON,
-            titleResource = R.string.settings_video_keep_screen_on,
-            summaryResource = R.string.settings_video_keep_screen_on_summary,
-            keywordsResource = R.string.settings_keywords_video,
+            keywordsResource = R.string.settings_keywords_viewer,
         ),
         SettingCatalogItem(
             target = SettingTarget.ANIMATED_AUTOPLAY,
@@ -201,12 +177,6 @@ internal object SettingsCatalog {
             summaryResource = R.string.settings_memory_photo_time_summary,
             keywordsResource = R.string.settings_keywords_memories,
         ),
-        SettingCatalogItem(
-            target = SettingTarget.MEMORY_VIDEOS_MUTED,
-            titleResource = R.string.settings_memory_videos_muted,
-            summaryResource = R.string.settings_memory_videos_muted_summary,
-            keywordsResource = R.string.settings_keywords_memories,
-        ),
     )
 
     private val pageOrder = mapOf(
@@ -230,17 +200,13 @@ internal object SettingsCatalog {
             SettingTarget.LAST_VIEWED_LABEL,
         ),
         SettingsPage.VIEWER to listOf(
-            SettingTarget.VIDEO_START,
-            SettingTarget.VIDEO_RESUME,
-            SettingTarget.SEEK_STEP,
-            SettingTarget.VIDEO_KEEP_SCREEN_ON,
             SettingTarget.DOUBLE_TAP_ZOOM,
             SettingTarget.ANIMATED_AUTOPLAY,
+            SettingTarget.SEEK_STEP,
             SettingTarget.VIEWER_SYSTEM_BARS,
             SettingTarget.MEMORY_PHOTO_TIME,
-            SettingTarget.MEMORY_VIDEOS_MUTED,
         ),
-        SettingsPage.SHARING to listOf(SettingTarget.ASK_HOW_TO_SHARE, SettingTarget.CLEAN_SHARED_VIDEOS),
+        SettingsPage.SHARING to listOf(SettingTarget.ASK_HOW_TO_SHARE),
     )
 
     private fun pageSection(

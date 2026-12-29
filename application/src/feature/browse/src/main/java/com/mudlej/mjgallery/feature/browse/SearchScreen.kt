@@ -126,7 +126,7 @@ internal fun SearchScreen(
         val typing = presentation.query.trim() != presentation.activeQuery
         TrashTerminalLayout(presentation.generation, terminal, callbacks.onTerminalPlaced, regionModifier) { bodyModifier ->
             when {
-                permissionRequired -> MjPermissionState(MjPermissionScope.IMAGES_AND_VIDEOS, callbacks.onRequestAccess, bodyModifier)
+                permissionRequired -> MjPermissionState(MjPermissionScope.IMAGES, callbacks.onRequestAccess, bodyModifier)
                 presentation.failed -> MjErrorState(stringResource(R.string.browse_search_unavailable), callbacks.onRetry,
                     bodyModifier)
                 !presentation.started -> {

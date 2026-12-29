@@ -1,12 +1,11 @@
 package com.mudlej.mjgallery.feature.memories
 
 import com.mudlej.mjgallery.domain.media.MediaKey
-import com.mudlej.mjgallery.domain.media.MediaKind
 import com.mudlej.mjgallery.domain.media.MediaTile
 import com.mudlej.mjgallery.domain.media.TimelinePosition
 import com.mudlej.mjgallery.library.MemoryStoryWindow
 
-enum class StoryMediaKind { STILL, GIF, VIDEO }
+enum class StoryMediaKind { STILL, GIF }
 
 internal const val STORY_STILL_MILLIS = 5_000L
 private const val NEIGHBOUR_LIMIT = 12
@@ -32,7 +31,6 @@ internal data class StorySnapshot(
     val playing: Boolean,
     val advancing: Boolean,
     val hostActive: Boolean,
-    val muted: Boolean,
     val startMillis: Long,
     val visit: Long,
     val closing: Boolean,
@@ -40,7 +38,6 @@ internal data class StorySnapshot(
 )
 
 internal fun MediaTile.storyKind(): StoryMediaKind = when {
-    key.kind == MediaKind.VIDEO -> StoryMediaKind.VIDEO
     mimeType.equals("image/gif", ignoreCase = true) -> StoryMediaKind.GIF
     else -> StoryMediaKind.STILL
 }
@@ -72,8 +69,6 @@ internal class MemoryStoryMachine(
     private var hostActive = false
     private var stillMillis = STORY_STILL_MILLIS
     private var configured = false
-    private var muted = true
-    private var muteChosen = false
     private var startMillis = 0L
     private var visit = 0L
     private var closing = false
@@ -103,18 +98,16 @@ internal class MemoryStoryMachine(
             playing = playRequested,
             advancing = advancing,
             hostActive = hostActive,
-            muted = muted,
             startMillis = startMillis,
             visit = visit,
             closing = closing,
             ended = ended,
         )
 
-    fun configure(stillMillis: Long, videosMuted: Boolean) {
+    fun configure(stillMillis: Long) {
         if (configured || stillMillis <= 0L) return
         configured = true
         this.stillMillis = stillMillis
-        if (!muteChosen) muted = videosMuted
     }
 
     fun positionMillis(): Long = when (kind) {
@@ -214,7 +207,6 @@ internal class MemoryStoryMachine(
         this.zoomed = zoomed
         sync()
     }
-    fun toggleMute() { muted = !muted; muteChosen = true }
 
     fun displayed(key: MediaKey) {
         if (key != item?.key || displayed) return

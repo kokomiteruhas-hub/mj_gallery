@@ -69,7 +69,7 @@ fun AlbumsRoute(
     val requestAccess = {
         val permissions = permissionsForMediaAccessRequest(
             android.os.Build.VERSION.SDK_INT,
-            setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO),
+            setOf(MediaAccessKind.IMAGE),
         )
         if (permissions.isNotEmpty()) accessLauncher.launch(permissions)
     }

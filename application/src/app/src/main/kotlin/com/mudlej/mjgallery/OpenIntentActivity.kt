@@ -29,14 +29,9 @@ import com.mudlej.mjgallery.domain.media.MediaViewingRequest
 import com.mudlej.mjgallery.integration.ExternalEditSources
 import com.mudlej.mjgallery.integration.OutsideViewerScreen
 import com.mudlej.mjgallery.integration.ViewTarget
-import com.mudlej.mjgallery.integration.toOutsideVideoStart
-import com.mudlej.mjgallery.media.OutsideVideoStart
-import com.mudlej.mjgallery.preferences.PreferenceLoadState
-import com.mudlej.mjgallery.preferences.PreferenceStore
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -44,7 +39,6 @@ import kotlinx.coroutines.withContext
 class OpenIntentActivity : AppCompatActivity() {
     @Inject lateinit var sources: ExternalEditSources
     @Inject lateinit var shareLock: com.mudlej.mjgallery.library.ShareLockStore
-    @Inject lateinit var preferences: PreferenceStore
 
     private var showing = false
     private var picked: Uri? = null
@@ -109,13 +103,10 @@ class OpenIntentActivity : AppCompatActivity() {
             }.getOrNull() ?: uri.lastPathSegment.orEmpty()
             mime to name
         }
-        val videoStart = when (val loaded = preferences.state.first { it !is PreferenceLoadState.Loading }) {
-            is PreferenceLoadState.Ready -> loaded.preferences.videoStart.toOutsideVideoStart()
-            else -> OutsideVideoStart.TAP
-        }
+        if (mime?.startsWith("video/") == true) return refuse()
         setContent {
             MjGalleryTheme {
-                OutsideViewerScreen(uri, mime, name, videoStart,
+                OutsideViewerScreen(uri, name,
                     canShare = !secure && uri.scheme == ContentResolver.SCHEME_CONTENT,
                     canEdit = !secure && mime != null,
                     onShare = { share(uri, mime) }, onEdit = { edit(uri, mime) }, onClose = ::finish, onChromeChange = ::chrome)

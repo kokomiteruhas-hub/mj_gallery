@@ -131,21 +131,17 @@ enum class ShareChoice {
 @Serializable
 enum class AppToggle(val key: String, val default: Boolean) {
     VIEWER_SYSTEM_BARS("viewer_system_bars", false),
-    VIDEO_KEEP_SCREEN_ON("video_keep_screen_on", true),
     ANIMATED_AUTOPLAY("animated_autoplay", true),
     DOUBLE_TAP_STEPS("double_tap_steps", false),
     ROOT_SWIPE("root_swipe", true),
     MEDIA_BADGES("media_badges", true),
     LAST_VIEWED_LABEL("last_viewed_label", true),
     ALBUM_JUMP_BACK("album_jump_back", true),
-    MEMORY_VIDEOS_MUTED("memory_videos_muted", true),
 }
 
 @Serializable
-enum class VideoStart { TAP, AUTOPLAY_MUTED, AUTOPLAY_SOUND }
 
 @Serializable
-enum class VideoResume { UNTIL_EXIT, RESTART, REMEMBER }
 
 @Serializable
 enum class DoubleTapZoom(val scale: Float) { FILL(0f), X2(2f), X3(3f), X4(4f) }
@@ -181,8 +177,6 @@ data class AlbumCovers(
 
 @Serializable
 enum class AppChoice(val key: String, val default: Enum<*>) {
-    VIDEO_START("video_start", VideoStart.TAP),
-    VIDEO_RESUME("video_resume", VideoResume.UNTIL_EXIT),
     DOUBLE_TAP_ZOOM("double_tap_zoom", DoubleTapZoom.FILL),
     SEEK_STEP("seek_step", SeekStep.S5),
     MEMORY_PHOTO_TIME("memory_photo_time", MemoryPhotoTime.S5),
@@ -222,7 +216,6 @@ data class AppPreferences(
     val navigationAnimations: Boolean = true,
     val confirmTrash: Boolean = true,
     val shareChoice: ShareChoice? = null,
-    val cleanSharedVideos: Boolean = false,
     val hideTipShown: Int = 0,
     val hideTipEnabled: Boolean = true,
     val firstFavoriteShown: Boolean = false,
@@ -235,8 +228,6 @@ data class AppPreferences(
 
     fun choice(choice: AppChoice): Enum<*> = choice.option(choices[choice])
 
-    val videoStart: VideoStart get() = choice(AppChoice.VIDEO_START) as VideoStart
-    val videoResume: VideoResume get() = choice(AppChoice.VIDEO_RESUME) as VideoResume
     val doubleTapZoom: DoubleTapZoom get() = choice(AppChoice.DOUBLE_TAP_ZOOM) as DoubleTapZoom
     val seekStep: SeekStep get() = choice(AppChoice.SEEK_STEP) as SeekStep
     val memoryPhotoTime: MemoryPhotoTime get() = choice(AppChoice.MEMORY_PHOTO_TIME) as MemoryPhotoTime
@@ -335,7 +326,6 @@ interface PreferenceStore {
 
     suspend fun updateShareChoice(choice: ShareChoice?): Either<PreferenceUpdateFailure, Unit>
 
-    suspend fun updateCleanSharedVideos(enabled: Boolean): Either<PreferenceUpdateFailure, Unit>
 
     suspend fun updateToggle(toggle: AppToggle, enabled: Boolean): Either<PreferenceUpdateFailure, Unit>
 

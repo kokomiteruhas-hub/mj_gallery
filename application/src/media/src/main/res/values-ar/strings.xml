@@ -9,8 +9,8 @@
     <string name="media_pan_up">تحريك إلى الأعلى</string>
     <string name="media_pan_down">تحريك إلى الأسفل</string>
     <string name="media_retry_preview">إعادة محاولة تحميل الصورة المصغرة</string>
-    <string name="media_edit_export_channel">تحرير الصور والفيديو</string>
-    <string name="media_edit_export_title">جارٍ حفظ الفيديو المعدَّل</string>
+    <string name="media_edit_export_channel">تحرير الصور</string>
+    <string name="media_edit_export_title">جارٍ حفظ الصورة المعدَّلة</string>
     <string name="media_edit_export_photo_title">جارٍ حفظ الصورة المعدَّلة</string>
     <string name="media_edit_export_progress">%1$d٪</string>
     <string name="media_edit_export_cancel">إلغاء</string>

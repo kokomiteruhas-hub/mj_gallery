@@ -9,8 +9,8 @@
     <string name="media_pan_up">Pan up</string>
     <string name="media_pan_down">Pan down</string>
     <string name="media_retry_preview">Retry thumbnail</string>
-    <string name="media_edit_export_channel">Photo and video editing</string>
-    <string name="media_edit_export_title">Saving edited video</string>
+    <string name="media_edit_export_channel">Photo editing</string>
+    <string name="media_edit_export_title">Saving edited photo</string>
     <string name="media_edit_export_photo_title">Saving edited photo</string>
     <string name="media_edit_export_progress">%1$d%%</string>
     <string name="media_edit_export_cancel">Cancel</string>

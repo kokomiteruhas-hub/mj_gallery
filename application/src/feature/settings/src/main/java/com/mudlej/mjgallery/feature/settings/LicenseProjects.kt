@@ -49,7 +49,6 @@ private val PROJECT_RULES = listOf(
     ProjectRule("androidx-core", "AndroidX Core", matches = groups("androidx.core")),
     ProjectRule("androidx-datastore", "AndroidX DataStore", matches = groups("androidx.datastore")),
     ProjectRule("androidx-lifecycle", "AndroidX Lifecycle", matches = groups("androidx.lifecycle")),
-    ProjectRule("androidx-media3", "AndroidX Media3", matches = groups("androidx.media3")),
     ProjectRule("androidx-navigation3", "AndroidX Navigation 3",
         matches = groups("androidx.navigation3", "androidx.navigationevent")),
     ProjectRule("androidx-paging", "AndroidX Paging", matches = groups("androidx.paging")),

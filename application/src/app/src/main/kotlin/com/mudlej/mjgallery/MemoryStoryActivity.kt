@@ -41,7 +41,6 @@ import com.mudlej.mjgallery.feature.memories.MemoryStoryViewModel
 import com.mudlej.mjgallery.integration.toMjPalette
 import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.StoryZoomRenderer
-import com.mudlej.mjgallery.preferences.AppToggle
 import com.mudlej.mjgallery.preferences.PreferenceLoadState
 import com.mudlej.mjgallery.preferences.PreferenceStore
 import dagger.hilt.android.AndroidEntryPoint
@@ -107,7 +106,7 @@ class MemoryStoryActivity : AppCompatActivity() {
         onBackPressedDispatcher.addCallback(this) { model.close() }
         lifecycleScope.launch {
             val stored = preferences.state.mapNotNull { (it as? PreferenceLoadState.Ready)?.preferences }.first()
-            model.settings(stored.memoryPhotoTime.seconds, stored.isOn(AppToggle.MEMORY_VIDEOS_MUTED))
+            model.settings(stored.memoryPhotoTime.seconds)
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {

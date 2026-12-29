@@ -45,7 +45,6 @@ import javax.inject.Singleton
 internal const val PREVIEW_TRANSFORM_CENTER_CROP = "center-crop"
 internal const val PREVIEW_FETCH_DECODE_PARALLELISM = 4
 internal const val PREVIEW_ESSENTIAL_PREFETCH_PARALLELISM = PREVIEW_FETCH_DECODE_PARALLELISM - 1
-internal const val PREVIEW_VIDEO_PARALLELISM = 2
 const val PREVIEW_VIEWPORT_MAX_CANDIDATES = 1_000
 internal const val PREVIEW_VIEWPORT_MAX_VISIBLE_SOURCES = 420
 internal const val PREVIEW_DISK_CACHE_MAX_BYTES = 70L * 1024L * 1024L
@@ -96,7 +95,7 @@ data class PreviewSource(
         key = key,
         generationModified = generationModified,
         sourceSize = sourceSize,
-        transformClass = if (key.kind == MediaKind.VIDEO) PREVIEW_TRANSFORM_VIDEO_POSTER else PREVIEW_TRANSFORM_CENTER_CROP,
+        transformClass = PREVIEW_TRANSFORM_CENTER_CROP,
         decodeSizeBucketPx = previewDecodeSizeBucket(actualEdgePx),
         readContext = readContext,
     )

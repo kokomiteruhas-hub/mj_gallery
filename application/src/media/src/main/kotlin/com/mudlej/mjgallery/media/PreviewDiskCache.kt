@@ -19,7 +19,6 @@ import coil3.request.SuccessResult
 import coil3.request.allowHardware
 import coil3.toBitmap
 import coil3.toCoilUri
-import com.mudlej.mjgallery.domain.media.MediaKind
 import com.mudlej.mjgallery.domain.media.MediaReadAuthority
 import com.mudlej.mjgallery.domain.media.MediaReadIdentity
 import com.mudlej.mjgallery.domain.media.MediaReadPermit
@@ -51,7 +50,6 @@ internal val DurablePreviewWrite = coil3.Extras.Key(default = false)
 internal class PreviewDiskCache @Inject constructor(
     private val authority: MediaReadAuthority,
     private val counters: PreviewPerformanceCounters,
-    private val posters: VideoPosterFrames,
 ) : Interceptor, Fetcher.Factory<AuthorizedPreview> {
     internal val coverKeys = PreviewCoverKeys()
     private val reads = Semaphore(PREVIEW_FETCH_DECODE_PARALLELISM)
@@ -109,8 +107,7 @@ internal class PreviewDiskCache @Inject constructor(
             coroutineContext.ensureActive()
             data.sourceDecoded.set(true)
             counters.sourceDecode(data.source.identity.decodeSizeBucketPx)
-            val job = coroutineContext.job
-            val decoded = if (data.source.key.kind == MediaKind.VIDEO) video(data.source, cache) { !job.isActive } else image(options, imageLoader)
+            val decoded = image(options, imageLoader)
             coroutineContext.ensureActive()
             if (cache != null) {
                 val bitmap = decoded.image.toBitmap()
@@ -118,13 +115,6 @@ internal class PreviewDiskCache @Inject constructor(
                 else if (writable(bitmap)) persist(key, PendingWrite(cache, data, java.lang.ref.WeakReference(bitmap), decoded.isSampled))
             }
             return decoded
-        }
-
-        private fun video(source: PreviewSource, cache: DiskCache?, cancelled: () -> Boolean): ImageFetchResult {
-            val edge = source.identity.decodeSizeBucketPx
-            val poster = posters.frame(source.key, source.generationModified, source.sourceSize, source.key.contentUri(), cache,
-                edge, edge, fill = true, cancelled = cancelled)
-            return ImageFetchResult(poster.bitmap.asImage(), poster.sampled, DataSource.DISK)
         }
 
         private suspend fun image(options: Options, imageLoader: ImageLoader): ImageFetchResult {

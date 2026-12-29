@@ -248,7 +248,6 @@ class AppLocalePolicyTest {
             choice: ShareChoice?,
         ): Either<PreferenceUpdateFailure, Unit> = error("Not used")
 
-        override suspend fun updateCleanSharedVideos(enabled: Boolean): Either<PreferenceUpdateFailure, Unit> = error("Not used")
 
         override suspend fun updateToggle(toggle: AppToggle, enabled: Boolean): Either<PreferenceUpdateFailure, Unit> = error("Not used")
 

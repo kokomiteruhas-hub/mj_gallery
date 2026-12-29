@@ -71,7 +71,6 @@ import com.mudlej.mjgallery.domain.media.MediaTile
 import com.mudlej.mjgallery.media.AnimatedMediaEngine
 import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.StoryZoomRenderer
-import com.mudlej.mjgallery.media.VideoSessionEngine
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
@@ -93,15 +92,12 @@ class MemoryStoryActions(
     val holdEnded: () -> Unit,
     val dragStarted: () -> Unit,
     val dragEnded: () -> Unit,
-    val toggleMute: () -> Unit,
     val close: () -> Unit,
     val share: (MediaTile) -> Unit,
     val openInViewer: (MediaTile) -> Unit,
     val displayed: (MediaKey) -> Unit = {},
     val viewport: (Int, Int) -> Unit = { _, _ -> },
     val entered: () -> Unit = {},
-    val frameNeeded: (MediaKey) -> Unit = {},
-    val videoSurface: (MediaKey, Boolean) -> Unit = { _, _ -> },
     val zoomChanged: (MediaKey, Boolean) -> Unit = { _, _ -> },
     val previousDay: () -> Unit = {},
     val nextDay: () -> Unit = {},
@@ -128,22 +124,19 @@ fun MemoryStoryRoute(
             holdEnded = model::holdEnded,
             dragStarted = model::dragStarted,
             dragEnded = model::dragEnded,
-            toggleMute = model::toggleMute,
             close = model::close,
             share = { model.interrupted(); share(it) },
             openInViewer = { model.interrupted(); open(it) },
             displayed = model::displayed,
             viewport = model::viewport,
             entered = model::windowEntered,
-            frameNeeded = model::videoFrameNeeded,
-            videoSurface = model::videoSurface,
             zoomChanged = model::zoomChanged,
             previousDay = model::previousDay,
             nextDay = model::nextDay,
         )
     }
     val engines by model.engines.collectAsStateWithLifecycle()
-    MemoryStoryScreen(state, model::progress, actions, images, engines.video, engines.gif, zoom = zoom, onExited = onExited)
+    MemoryStoryScreen(state, model::progress, actions, images, engines.gif, zoom = zoom, onExited = onExited)
 }
 
 @Composable
@@ -152,7 +145,6 @@ fun MemoryStoryScreen(
     progress: () -> Float,
     actions: MemoryStoryActions,
     images: PreviewLoader,
-    video: VideoSessionEngine?,
     gif: AnimatedMediaEngine?,
     zoom: StoryZoomRenderer? = null,
     onExited: () -> Unit,
@@ -253,21 +245,17 @@ fun MemoryStoryScreen(
                 }),
         ) {
             Box(Modifier.fillMaxSize().graphicsLayer { dragged(gestures) }) {
-                StoryCrossfade(layer, fadesOut = { it.kind != StoryMediaKind.VIDEO }, Modifier.fillMaxSize()) { shown, current, settled ->
+                StoryCrossfade(layer, fadesOut = { true }, Modifier.fillMaxSize()) { shown, current, settled ->
                     StoryItem(
                         layer = shown,
                         current = current && shown.item.key == state.item?.key,
-                        surfaceAllowed = entered && !state.closed,
                         images = images,
-                        video = video,
                         gif = gif,
                         zoom = zoom,
                         settled = settled,
                         width = width,
                         height = height,
                         onDisplayed = actions.displayed,
-                        onFrameNeeded = actions.frameNeeded,
-                        onSurface = actions.videoSurface,
                         onZoomed = { zoomed ->
                             gestures.zoomed = zoomed
                             actions.zoomChanged(shown.item.key, zoomed)
@@ -290,7 +278,6 @@ fun MemoryStoryScreen(
                     state = state,
                     labels = labels,
                     progress = progress,
-                    onToggleMute = actions.toggleMute,
                     onClose = actions.close,
                     modifier = Modifier.align(Alignment.TopCenter),
                 )

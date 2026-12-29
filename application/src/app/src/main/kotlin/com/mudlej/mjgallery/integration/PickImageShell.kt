@@ -75,8 +75,6 @@ internal fun PickImageShell(
     val title = stringResource(when {
         !request.external -> R.string.mj_pick_image_title
         request.multiple -> R.string.mj_pick_items_title
-        request.images && !request.videos -> R.string.mj_pick_image_title
-        request.videos && !request.images -> R.string.mj_pick_video_title
         else -> R.string.mj_pick_item_title
     })
     val pick = MediaPick(title, onClose, { tile -> if (request.accepts(tile)) { if (request.multiple) onToggle(tile) else onPick(tile) } },

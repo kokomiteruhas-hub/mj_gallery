@@ -18,7 +18,7 @@ fun editable(item: MediaTile): Boolean = editable(EditSubject.Library(item))
 
 fun editable(subject: EditSubject): Boolean = when (subject.kind) {
     MediaKind.IMAGE -> subject.mimeType.lowercase() in EDITABLE_IMAGE_TYPES
-    MediaKind.VIDEO -> subject.mimeType.lowercase().startsWith("video/")
+    MediaKind.VIDEO -> false
 }
 
 fun MediaTile.toEditorBundle(): Bundle = EditSubject.Library(this).toEditorBundle()

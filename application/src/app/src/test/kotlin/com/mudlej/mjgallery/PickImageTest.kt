@@ -36,40 +36,20 @@ class PickImageTest {
         assertFalse(PickRequest.INTERNAL.accepts(tile(MediaKind.VIDEO, "video/mp4")))
     }
 
-    @Test fun `another app can ask for images, videos or both`() {
-        val images = PickRequest.of(Intent.ACTION_GET_CONTENT, "image/*", null, false)
-        assertTrue(images.accepts(tile(MediaKind.IMAGE, "image/png")))
-        assertFalse(images.accepts(tile(MediaKind.VIDEO, "video/mp4")))
+    @Test fun `another app gets images only, even when it asks for anything`() {
+        val any = PickRequest.of(Intent.ACTION_GET_CONTENT, "*/*", null, false)
+        assertTrue(any.accepts(tile(MediaKind.IMAGE, "image/png")))
+        assertFalse(any.accepts(tile(MediaKind.VIDEO, "video/mp4")))
 
         val videos = PickRequest.of(Intent.ACTION_GET_CONTENT, "video/*", null, false)
-        assertTrue(videos.accepts(tile(MediaKind.VIDEO, "video/mp4")))
+        assertFalse(videos.accepts(tile(MediaKind.VIDEO, "video/mp4")))
         assertFalse(videos.accepts(tile(MediaKind.IMAGE, "image/png")))
 
-        val both = PickRequest.of(Intent.ACTION_GET_CONTENT, "*/*", null, false)
-        assertTrue(both.accepts(tile(MediaKind.IMAGE, "image/png")))
-        assertTrue(both.accepts(tile(MediaKind.VIDEO, "video/mp4")))
-
-        val picked = PickRequest.of(Intent.ACTION_PICK, "vnd.android.cursor.dir/image", null, false)
-        assertTrue(picked.accepts(tile(MediaKind.IMAGE, "image/jpeg")))
-        assertFalse(picked.accepts(tile(MediaKind.VIDEO, "video/mp4")))
-
-        val mixed = PickRequest.of(Intent.ACTION_GET_CONTENT, "*/*", arrayOf("image/jpeg", "video/mp4"), true)
-        assertTrue(mixed.accepts(tile(MediaKind.IMAGE, "image/jpeg")))
-        assertTrue(mixed.accepts(tile(MediaKind.VIDEO, "video/mp4")))
-        assertFalse(mixed.accepts(tile(MediaKind.IMAGE, "image/png")))
-        assertTrue(mixed.multiple)
-        assertTrue(mixed.external)
-    }
-
-    @Test fun `null and blank extra mime types are ignored`() {
-        val filtered = PickRequest.of(Intent.ACTION_GET_CONTENT, "image/*", arrayOf("image/jpeg", null, "", "  "), false)
-        assertTrue(filtered.accepts(tile(MediaKind.IMAGE, "image/jpeg")))
-        assertFalse(filtered.accepts(tile(MediaKind.IMAGE, "image/png")))
-        assertFalse(filtered.accepts(tile(MediaKind.VIDEO, "video/mp4")))
-
-        val fallback = PickRequest.of(Intent.ACTION_GET_CONTENT, "video/*", arrayOf(null, "", "  "), false)
-        assertTrue(fallback.accepts(tile(MediaKind.VIDEO, "video/mp4")))
-        assertFalse(fallback.accepts(tile(MediaKind.IMAGE, "image/png")))
+        val exact = PickRequest.of(Intent.ACTION_GET_CONTENT, "image/*", arrayOf("image/jpeg", null, "", "  "), true)
+        assertTrue(exact.accepts(tile(MediaKind.IMAGE, "image/jpeg")))
+        assertFalse(exact.accepts(tile(MediaKind.IMAGE, "image/png")))
+        assertTrue(exact.multiple)
+        assertTrue(exact.external)
     }
 
     @Test fun `mime patterns match by type and wildcard`() {

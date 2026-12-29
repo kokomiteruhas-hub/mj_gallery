@@ -38,30 +38,6 @@ interface StoryZoomRenderer {
     fun StoryStill(frame: ViewerFrame, modifier: Modifier = Modifier, onZoomed: (Boolean) -> Unit)
 }
 
-fun interface VideoSessionEngineFactory {
-    fun create(): VideoSessionEngine
-}
-
-interface VideoSessionEngine {
-    val state: StateFlow<ViewerVideoState>
-    fun select(source: MediaTile?)
-    fun setForeground(active: Boolean)
-    fun togglePlayback()
-    fun toggleMute()
-    fun setMuted(muted: Boolean) {
-        if (muted != state.value.muted) toggleMute()
-    }
-    fun setResumePolicy(policy: VideoResumePolicy)
-    fun seek(position: Long)
-    fun sample()
-    fun pause()
-    fun close()
-    fun trimMemory()
-
-    @Composable
-    fun Surface(modifier: Modifier, shutter: @Composable () -> Unit)
-}
-
 fun interface AnimatedMediaEngineFactory {
     fun create(): AnimatedMediaEngine
 }

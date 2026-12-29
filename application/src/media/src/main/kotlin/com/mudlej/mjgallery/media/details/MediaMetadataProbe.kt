@@ -5,9 +5,6 @@ import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.AssetFileDescriptor
 import android.media.ExifInterface
-import android.media.MediaExtractor
-import android.media.MediaFormat
-import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -18,7 +15,6 @@ import com.mudlej.mjgallery.domain.media.MediaKey
 import com.mudlej.mjgallery.domain.media.MediaKind
 import com.mudlej.mjgallery.domain.media.ProbedMetadata
 import com.mudlej.mjgallery.domain.media.parseExifDateTime
-import com.mudlej.mjgallery.domain.media.VideoDetails
 import com.mudlej.mjgallery.media.contentUri
 import dagger.Binds
 import dagger.Module
@@ -50,7 +46,7 @@ internal class AndroidMediaMetadataProbe @Inject constructor(
         asset.use {
             val probed = when (key.kind) {
                 MediaKind.IMAGE -> image(it, trusted)
-                MediaKind.VIDEO -> video(it, trusted)
+                MediaKind.VIDEO -> null
             } ?: return@withContext null
             if (located) probed else probed.copy(location = LocationDetails.PermissionNeeded)
         }
@@ -102,56 +98,6 @@ internal class AndroidMediaMetadataProbe @Inject constructor(
         )
     }
 
-    private fun video(asset: AssetFileDescriptor, trusted: Boolean): ProbedMetadata? {
-        val retriever = MediaMetadataRetriever()
-        val extractor = MediaExtractor()
-        return try {
-            if (asset.declaredLength < 0) retriever.setDataSource(asset.fileDescriptor)
-            else retriever.setDataSource(asset.fileDescriptor, asset.startOffset, asset.declaredLength)
-            fun key(code: Int) = retriever.extractMetadata(code)?.trim()?.takeIf { it.isNotEmpty() }
-            fun number(code: Int) = key(code)?.toLongOrNull()
-            val duration = number(MediaMetadataRetriever.METADATA_KEY_DURATION)?.takeIf { it > 0L }
-            val tracks = try {
-                if (asset.declaredLength < 0) extractor.setDataSource(asset.fileDescriptor)
-                else extractor.setDataSource(asset.fileDescriptor, asset.startOffset, asset.declaredLength)
-                (0 until extractor.trackCount).map(extractor::getTrackFormat)
-            } catch (_: IOException) {
-                null
-            }
-            val mimes = tracks?.map { it.getString(MediaFormat.KEY_MIME).orEmpty() }
-            val visual = tracks?.firstOrNull { it.getString(MediaFormat.KEY_MIME).orEmpty().startsWith("video/") }
-            val audio = mimes?.filter { it.startsWith("audio/") }
-            val frameRate = visual?.number(MediaFormat.KEY_FRAME_RATE)?.toDouble()?.takeIf { it > 0.0 && it.isFinite() }
-                ?: number(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)?.takeIf { it > 0L && duration != null }
-                    ?.let { it * 1_000.0 / checkNotNull(duration) }
-            val details = VideoDetails(
-                durationMillis = duration,
-                width = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH)?.toInt()?.takeIf { it > 0 },
-                height = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT)?.toInt()?.takeIf { it > 0 },
-                rotationDegrees = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION)?.toInt(),
-                frameRate = frameRate,
-                bitrate = number(MediaMetadataRetriever.METADATA_KEY_BITRATE)?.takeIf { it > 0L },
-                videoCodec = visual?.getString(MediaFormat.KEY_MIME)?.let(::codecName),
-                audioCodecs = audio?.map(::codecName)?.distinct(),
-                audioTracks = audio?.size,
-                colorStandard = visual?.number(MediaFormat.KEY_COLOR_STANDARD)?.toInt()?.let(::colorStandardName),
-                hdr = mimes?.let { hdrFormat(it, visual?.number(MediaFormat.KEY_COLOR_TRANSFER)?.toInt()) },
-            )
-            ProbedMetadata(video = details,
-                location = if (trusted) parseIso6709(key(MediaMetadataRetriever.METADATA_KEY_LOCATION)) else null)
-        } catch (_: RuntimeException) {
-            null
-        } finally {
-            runCatching { extractor.release() }
-            runCatching { retriever.release() }
-        }
-    }
-
-    private fun MediaFormat.number(key: String): Number? = try {
-        if (containsKey(key)) getNumber(key) else null
-    } catch (_: ClassCastException) {
-        null
-    }
 }
 
 @Module

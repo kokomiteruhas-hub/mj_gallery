@@ -294,7 +294,7 @@ class ViewerActivity : AppCompatActivity() {
     }
 
     override fun onStop() {
-        model.detach(isChangingConfigurations)
+        model.detach()
         hiddenAccess.hostStopped(taskId, isChangingConfigurations)
         super.onStop()
     }

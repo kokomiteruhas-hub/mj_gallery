@@ -182,13 +182,6 @@ class SettingsWorkflowViewModelTest {
         assertFalse(model.state.value.updating)
     }
 
-    @Test
-    fun `the video metadata switch writes its own preference`() = runTest(main.dispatcher.scheduler) {
-        val store = FakePreferenceStore()
-        val model = SettingsPageViewModel(store, FakeLocaleAdapter())
-        runCurrent()
-
-        model.setCleanSharedVideos(true)
         runCurrent()
         model.setCleanSharedVideos(false)
         runCurrent()
@@ -492,11 +485,6 @@ class SettingsWorkflowViewModelTest {
             choice: com.mudlej.mjgallery.preferences.ShareChoice?,
         ): Either<PreferenceUpdateFailure, Unit> {
             calls += "share-choice:$choice"
-            return nextWrite.await()
-        }
-
-        override suspend fun updateCleanSharedVideos(enabled: Boolean): Either<PreferenceUpdateFailure, Unit> {
-            calls += "clean-videos:$enabled"
             return nextWrite.await()
         }
 

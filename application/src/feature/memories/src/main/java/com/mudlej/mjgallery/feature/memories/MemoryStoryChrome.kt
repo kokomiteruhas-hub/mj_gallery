@@ -20,8 +20,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.VolumeOff
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material.icons.rounded.SkipNext
@@ -83,7 +81,6 @@ internal fun MemoryStoryHeader(
     state: MemoryStoryState,
     labels: MemoryStoryLabels,
     progress: () -> Float,
-    onToggleMute: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -108,7 +105,6 @@ internal fun MemoryStoryHeader(
                 StoryHeaderTitle(labels, Modifier.fillMaxWidth().padding(end = 4.dp))
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     StoryCounter(labels.counter, Modifier.weight(1f))
-                    StoryMuteButton(state, onToggleMute)
                     StoryIconButton(Icons.Rounded.Close, stringRes(R.string.memories_story_close), onClick = onClose)
                 }
             }
@@ -116,7 +112,6 @@ internal fun MemoryStoryHeader(
             Row(Modifier.fillMaxWidth().padding(start = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 StoryHeaderTitle(labels, Modifier.weight(1f))
                 StoryCounter(labels.counter, Modifier.padding(start = 12.dp))
-                StoryMuteButton(state, onToggleMute)
                 StoryIconButton(Icons.Rounded.Close, stringRes(R.string.memories_story_close), onClick = onClose)
             }
         }
@@ -152,17 +147,6 @@ private fun StoryCounter(counter: String, modifier: Modifier = Modifier) {
         maxLines = 1,
         modifier = modifier.padding(end = 4.dp).testTag(MEMORY_STORY_COUNTER_TEST_TAG),
     )
-}
-
-@Composable
-private fun StoryMuteButton(state: MemoryStoryState, onToggleMute: () -> Unit) {
-    if (state.kind == StoryMediaKind.VIDEO && !state.unavailable) {
-        StoryIconButton(
-            icon = if (state.muted) Icons.AutoMirrored.Rounded.VolumeOff else Icons.AutoMirrored.Rounded.VolumeUp,
-            label = stringRes(if (state.muted) R.string.memories_story_unmute else R.string.memories_story_mute),
-            onClick = onToggleMute,
-        )
-    }
 }
 
 @Composable

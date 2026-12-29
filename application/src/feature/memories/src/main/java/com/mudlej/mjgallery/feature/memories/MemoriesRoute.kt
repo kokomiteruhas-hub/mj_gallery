@@ -47,7 +47,7 @@ fun MemoriesRoute(
         onRequestAccess = {
             val permissions = permissionsForMediaAccessRequest(
                 Build.VERSION.SDK_INT,
-                setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO),
+                setOf(MediaAccessKind.IMAGE),
             )
             if (permissions.isNotEmpty()) accessLauncher.launch(permissions)
         },

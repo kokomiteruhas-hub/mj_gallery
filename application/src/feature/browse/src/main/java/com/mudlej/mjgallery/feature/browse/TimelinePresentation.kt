@@ -32,7 +32,7 @@ internal fun TimelineScreenState.requiredAccessKinds(): Set<MediaAccessKind> = w
     is TimelineScreenState.PermissionRequired -> scope.missingKinds()
     is TimelineScreenState.Content -> scope.missingKinds()
     is TimelineScreenState.Empty -> scope.missingKinds()
-    else -> setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO)
+    else -> setOf(MediaAccessKind.IMAGE)
 }
 
 internal fun TimelineReaderSnapshot.forContent(content: TimelineScreenState.Content) = takeIf {

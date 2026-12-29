@@ -78,19 +78,6 @@ class ImportedEditorTest {
         assertEquals(listOf<EditSubject>(subject, subject), engine.subjects)
     }
 
-    @Test fun `the video editor opens an imported file and saves it only as a copy`() {
-        val engine = FakeVideoEngine()
-        val subject = imported(MediaKind.VIDEO, "video/mp4")
-        val model = models.video(engine, coordinator).apply { open(subject) }
-        idle()
-        assertEquals(EditorLoad.Ready, model.state.value.load)
-        model.setStart(2_000)
-        model.commitTrim()
-        savesOnlyAsACopy(subject, { model.state.value.commit }, { model.state.value.replace }, model::requestSave, model,
-            { model.state.value.exit })
-        assertEquals(listOf<EditSubject>(subject, subject), engine.subjects)
-    }
-
     @Test fun `the GIF editor opens an imported file and saves it only as a copy`() {
         val engine = FakeAnimatedEngine()
         val subject = imported(MediaKind.IMAGE, GIF_MIME_TYPE)

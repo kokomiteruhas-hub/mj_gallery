@@ -29,7 +29,6 @@ import com.mudlej.mjgallery.media.AnimatedMediaEngine
 import com.mudlej.mjgallery.media.AnimatedMediaEngineFactory
 import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.StillZoomRenderer
-import com.mudlej.mjgallery.media.VideoSessionEngineFactory
 import com.mudlej.mjgallery.media.ViewerFrame
 import com.mudlej.mjgallery.media.ViewerGifState
 import com.mudlej.mjgallery.media.ViewerMediaFailure
@@ -61,7 +60,7 @@ class ViewerGifEditTest {
             override fun observeTrash(collection: MediaCollection, anchor: TrashPosition) = window
         }
         compose.runOnIdle {
-            model = ViewerViewModel(SavedStateHandle(), reader, UnusedHiddenMedia, VideoSessionEngineFactory { error("GIF-only viewer") },
+            model = ViewerViewModel(SavedStateHandle(), reader, UnusedHiddenMedia,
                 AnimatedMediaEngineFactory { StillGif }, Stills, { it.toViewerBundle() })
             model.open(MediaViewingRequest(MediaCollection(MediaCollectionMembership.Timeline), gif))
         }

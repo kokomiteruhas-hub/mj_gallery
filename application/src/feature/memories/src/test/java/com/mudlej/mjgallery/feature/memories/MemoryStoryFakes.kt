@@ -18,12 +18,9 @@ import com.mudlej.mjgallery.library.MemoryStoryWindow
 import com.mudlej.mjgallery.library.TimelineReaderFailure
 import com.mudlej.mjgallery.media.AnimatedMediaEngine
 import com.mudlej.mjgallery.media.PreviewLoader
-import com.mudlej.mjgallery.media.VideoResumePolicy
-import com.mudlej.mjgallery.media.VideoSessionEngine
 import com.mudlej.mjgallery.media.ViewerFrame
 import com.mudlej.mjgallery.media.ViewerGifState
 import com.mudlej.mjgallery.media.ViewerMediaFailure
-import com.mudlej.mjgallery.media.ViewerVideoState
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.Job
@@ -116,40 +113,6 @@ internal class FakeStoryImages : PreviewLoader {
         return if (source.key in failing) ViewerMediaFailure.UNAVAILABLE.left() else FakeStoryFrame(source, width, height).right()
     }
     @Composable override fun Fit(frame: ViewerFrame, modifier: Modifier) = Unit
-}
-
-internal class FakeStoryVideo : VideoSessionEngine {
-    override val state = MutableStateFlow(ViewerVideoState())
-    val policies = mutableListOf<VideoResumePolicy>()
-    var selected: MediaTile? = null
-    var remembered = 0L
-    val seeks = mutableListOf<Long>()
-    var closes = 0
-    private var foreground = false
-    override fun setResumePolicy(policy: VideoResumePolicy) { policies += policy }
-    override fun select(source: MediaTile?) {
-        if (source == selected) return
-        selected = source
-        state.value = ViewerVideoState(key = source?.key, muted = state.value.muted, positionMs = if (source == null) 0 else remembered)
-    }
-    override fun setForeground(active: Boolean) {
-        foreground = active
-        if (!active) pause()
-    }
-    override fun togglePlayback() {
-        if (!foreground || selected == null) return
-        state.value = state.value.copy(playWhenReady = !state.value.playWhenReady, playing = !state.value.playWhenReady)
-    }
-    override fun toggleMute() { state.value = state.value.copy(muted = !state.value.muted) }
-    override fun seek(position: Long) {
-        seeks += position
-        state.value = state.value.copy(positionMs = position)
-    }
-    override fun sample() = Unit
-    override fun pause() { state.value = state.value.copy(playWhenReady = false, playing = false) }
-    override fun close() { closes++ }
-    override fun trimMemory() = Unit
-    @Composable override fun Surface(modifier: Modifier, shutter: @Composable () -> Unit) = Unit
 }
 
 internal class FakeStoryAnimation : AnimatedMediaEngine {

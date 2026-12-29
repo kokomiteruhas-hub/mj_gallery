@@ -20,12 +20,11 @@ class AppTogglePreferenceTest {
 
         val changed = AppPreferences(
             toggles = mapOf(AppToggle.ROOT_SWIPE to false, AppToggle.VIEWER_SYSTEM_BARS to true),
-            choices = mapOf(AppChoice.VIDEO_START to VideoStart.AUTOPLAY_MUTED.name),
+            choices = mapOf(AppChoice.SEEK_STEP to SeekStep.S15.name),
         )
         assertFalse(changed.isOn(AppToggle.ROOT_SWIPE))
         assertTrue(changed.isOn(AppToggle.VIEWER_SYSTEM_BARS))
-        assertEquals(VideoStart.AUTOPLAY_MUTED, changed.videoStart)
-        assertEquals(VideoResume.UNTIL_EXIT, changed.videoResume)
+        assertEquals(SeekStep.S15, changed.seekStep)
     }
 
     @Test

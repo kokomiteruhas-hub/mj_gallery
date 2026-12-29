@@ -76,7 +76,7 @@ fun AnimatedEditorRoute(model: AnimatedEditorViewModel, onClose: (EditorResult?)
             AnimatedLoad.Ready -> AnimatedWorkspace(state, model, controls)
         }
     }
-    EditorCommitUi(state.commit, state.source?.let { SaveFacts(state.warnings, state.replace, video = false, state.replaceLocation, state.metadata) },
+    EditorCommitUi(state.commit, state.source?.let { SaveFacts(state.warnings, state.replace, state.replaceLocation, state.metadata) },
         state.confirmingDiscard, model)
 }
 

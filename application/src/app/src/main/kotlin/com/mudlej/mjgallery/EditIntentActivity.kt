@@ -179,7 +179,6 @@ private fun ExternalEditRefusal.message() = when (this) {
     ExternalEditRefusal.PROVIDER_FAILED -> R.string.mj_edit_entry_provider_failed
     ExternalEditRefusal.PROVIDER_STALLED -> R.string.mj_edit_entry_provider_stalled
     ExternalEditRefusal.FORMAT -> R.string.mj_edit_entry_format
-    ExternalEditRefusal.CANNOT_PLAY -> R.string.mj_edit_entry_cannot_play
     ExternalEditRefusal.NEEDS_ACCESS -> R.string.mj_edit_entry_needs_access
     ExternalEditRefusal.NOT_ALLOWED -> R.string.mj_edit_entry_not_allowed
 }

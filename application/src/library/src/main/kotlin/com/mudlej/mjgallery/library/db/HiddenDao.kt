@@ -201,10 +201,10 @@ abstract class HiddenDao {
     abstract suspend fun inHiddenAlbum(volume: String, kind: MediaKind, ids: List<Long>): List<Long>
 
     @Query("""
-        DELETE FROM hidden_item WHERE volumeName IN (
+        DELETE FROM hidden_item WHERE kind = 'IMAGE' AND volumeName IN (
             SELECT v.volumeName FROM volume_checkpoint AS v
             JOIN access_state AS a ON a.singletonId = 1 AND a.phase = 'READY'
-              AND a.imageGrant = 'FULL' AND a.videoGrant = 'FULL' AND v.committedAccessEpoch = a.accessEpoch
+              AND a.imageGrant = 'FULL' AND v.committedAccessEpoch = a.accessEpoch
             WHERE v.mounted = 1 AND v.reconcileState = 'READY')
         AND NOT EXISTS (SELECT 1 FROM media_item AS m WHERE m.volumeName = hidden_item.volumeName
             AND m.kind = hidden_item.kind AND m.mediaStoreId = hidden_item.mediaStoreId AND m.dateAdded = hidden_item.dateAdded)

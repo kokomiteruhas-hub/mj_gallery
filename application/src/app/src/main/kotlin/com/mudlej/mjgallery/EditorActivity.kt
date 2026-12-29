@@ -33,8 +33,6 @@ import com.mudlej.mjgallery.feature.editor.EditorRoute
 import com.mudlej.mjgallery.feature.editor.EditorViewModel
 import com.mudlej.mjgallery.feature.editor.LocalPicturePicker
 import com.mudlej.mjgallery.feature.editor.PicturePicker
-import com.mudlej.mjgallery.feature.editor.VideoEditorRoute
-import com.mudlej.mjgallery.feature.editor.VideoEditorViewModel
 import com.mudlej.mjgallery.integration.toMjPalette
 import com.mudlej.mjgallery.media.edit.EditInbox
 import com.mudlej.mjgallery.preferences.PreferenceLoadState
@@ -53,7 +51,6 @@ import kotlinx.coroutines.launch
 @AndroidEntryPoint
 class EditorActivity : AppCompatActivity() {
     private val photo: EditorViewModel by viewModels()
-    private val video: VideoEditorViewModel by viewModels()
     private val animated: AnimatedEditorViewModel by viewModels()
     @Inject lateinit var eligibility: EditorEligibility
     @Inject lateinit var inbox: EditInbox
@@ -78,7 +75,7 @@ class EditorActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         val item = intent.getBundleExtra(EXTRA_ITEM)?.toEditorItem().also { subject = it }
         if (closedForShareLock(shareLock)) return
-        if (item == null) { finish(); return }
+        if (item == null || item.kind == MediaKind.VIDEO) { finish(); return }
         enableEdgeToEdge()
         window.isNavigationBarContrastEnforced = false
         WindowCompat.getInsetsController(window, window.decorView).apply {
@@ -96,14 +93,11 @@ class EditorActivity : AppCompatActivity() {
     }
 
     private fun show(item: EditSubject, isAnimated: Boolean) {
-        val isVideo = item.kind == MediaKind.VIDEO
         when {
-            isVideo -> video.open(item)
             isAnimated -> animated.open(item)
             else -> photo.open(item)
         }
         val busy = when {
-            isVideo -> video.state.map { it.busy }
             isAnimated -> animated.state.map { it.busy }
             else -> photo.state.map { it.busy }
         }
@@ -128,7 +122,6 @@ class EditorActivity : AppCompatActivity() {
                         finish()
                     }
                     when {
-                        isVideo -> VideoEditorRoute(video, close)
                         isAnimated -> AnimatedEditorRoute(animated, close)
                         else -> EditorRoute(photo, close)
                     }

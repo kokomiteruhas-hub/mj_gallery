@@ -535,7 +535,7 @@ internal class TimelineViewModel private constructor(
     }
 
     fun requestAccessKinds(): Set<MediaAccessKind> = state.value.requiredAccessKinds()
-    fun changeAccessKinds(): Set<MediaAccessKind> = setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO)
+    fun changeAccessKinds(): Set<MediaAccessKind> = setOf(MediaAccessKind.IMAGE)
     fun permissionResult() = requestRefresh(RefreshTrigger.PERMISSION_RESULT)
     suspend fun updateGridColumns(profile: TimelineGridProfile, choice: TimelineGridColumnChoice) =
         gridPreferences.update(profile, choice)

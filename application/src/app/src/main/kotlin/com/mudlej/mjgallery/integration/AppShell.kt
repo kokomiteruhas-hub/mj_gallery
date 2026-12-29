@@ -333,7 +333,7 @@ internal fun AppShell(
     val requestDeferredMediaAccess = {
         val permissions = permissionsForMediaAccessRequest(
             android.os.Build.VERSION.SDK_INT,
-            setOf(MediaAccessKind.IMAGE, MediaAccessKind.VIDEO),
+            setOf(MediaAccessKind.IMAGE),
         )
         if (permissions.isNotEmpty()) deferredAccessLauncher.launch(permissions)
     }

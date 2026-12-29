@@ -60,14 +60,7 @@ class MediaDetailsTest {
         assertNull(details.location)
     }
 
-    @Test fun `empty camera section is dropped and video probe keeps tile fallbacks`() {
+    @Test fun `empty camera section is dropped`() {
         assertNull(tile.details(null, ProbedMetadata(camera = CameraDetails())).camera)
-        val videoKey = requireNotNull(MediaKey.create("external_primary", MediaKind.VIDEO, 8).getOrNull())
-        val video = tile.copy(key = videoKey, durationMillis = 5_000)
-        val details = video.details(null, ProbedMetadata(video = VideoDetails(videoCodec = "HEVC")))
-        assertEquals(5_000L, details.video?.durationMillis)
-        assertEquals("HEVC", details.video?.videoCodec)
-        assertEquals(4000, details.video?.width)
-        assertNull(details.image)
     }
 }

@@ -114,7 +114,7 @@ internal fun RootFeatureRoute(
     val content: BrowseContent<Any> = if (deferredMediaAccessAvailable) {
         BrowseContent.AuthorityUnavailable
     } else {
-        BrowseContent.PermissionRequired(MjPermissionScope.IMAGES_AND_VIDEOS)
+        BrowseContent.PermissionRequired(MjPermissionScope.IMAGES)
     }
     val callbacks = remember(onRequestDeferredMediaAccess, onOpenSettings) {
         BrowseCallbacks<Any>(

@@ -6,8 +6,6 @@ import java.io.File
 
 private val STAGING_FOLDERS = listOf(
     StillEditCore.STAGING,
-    VideoEditCore.STAGING,
-    VideoFrameExport.STAGING,
     AndroidGifEditEngine.STAGING,
     AndroidWebpEditEngine.STAGING,
 )

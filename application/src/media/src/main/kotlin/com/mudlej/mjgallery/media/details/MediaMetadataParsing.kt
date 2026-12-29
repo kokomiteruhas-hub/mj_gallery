@@ -1,6 +1,5 @@
 package com.mudlej.mjgallery.media.details
 
-import com.mudlej.mjgallery.domain.media.HdrFormat
 import com.mudlej.mjgallery.domain.media.ImageOrientation
 import com.mudlej.mjgallery.domain.media.LocationDetails
 
@@ -72,43 +71,5 @@ fun exifOrientation(value: Int): ImageOrientation? = when (value) {
     6 -> ImageOrientation(90, false)
     7 -> ImageOrientation(90, true)
     8 -> ImageOrientation(270, false)
-    else -> null
-}
-
-fun codecName(mime: String): String = when (mime.lowercase()) {
-    "video/avc" -> "H.264"
-    "video/hevc" -> "HEVC"
-    "video/av01" -> "AV1"
-    "video/x-vnd.on2.vp9" -> "VP9"
-    "video/x-vnd.on2.vp8" -> "VP8"
-    "video/dolby-vision" -> "Dolby Vision"
-    "video/mp4v-es" -> "MPEG-4"
-    "video/3gpp" -> "H.263"
-    "video/mpeg2" -> "MPEG-2"
-    "audio/mp4a-latm" -> "AAC"
-    "audio/opus" -> "Opus"
-    "audio/vorbis" -> "Vorbis"
-    "audio/flac" -> "FLAC"
-    "audio/mpeg" -> "MP3"
-    "audio/3gpp" -> "AMR-NB"
-    "audio/amr-wb" -> "AMR-WB"
-    "audio/raw" -> "PCM"
-    "audio/ac3" -> "AC-3"
-    "audio/eac3" -> "E-AC-3"
-    "audio/ac4" -> "AC-4"
-    else -> mime
-}
-
-fun colorStandardName(standard: Int): String? = when (standard) {
-    1 -> "BT.709"
-    2, 4 -> "BT.601"
-    6 -> "BT.2020"
-    else -> null
-}
-
-fun hdrFormat(mimes: List<String>, transfer: Int?): HdrFormat? = when {
-    mimes.any { it.equals("video/dolby-vision", ignoreCase = true) } -> HdrFormat.DOLBY_VISION
-    transfer == 6 -> HdrFormat.HDR10
-    transfer == 7 -> HdrFormat.HLG
     else -> null
 }

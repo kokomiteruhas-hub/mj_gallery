@@ -35,10 +35,10 @@ private const val SAME_ITEM = """m.volumeName = media_pin.volumeName AND m.kind 
     AND m.mediaStoreId = media_pin.mediaStoreId AND m.dateAdded = media_pin.dateAdded"""
 
 internal const val RECONCILED_PIN_CLEANUP = """
-    DELETE FROM media_pin WHERE (:allVolumes OR media_pin.volumeName IN (:volumes)) AND media_pin.volumeName IN (
+    DELETE FROM media_pin WHERE media_pin.kind = 'IMAGE' AND (:allVolumes OR media_pin.volumeName IN (:volumes)) AND media_pin.volumeName IN (
         SELECT v.volumeName FROM volume_checkpoint AS v
         JOIN access_state AS a ON a.singletonId = 1 AND a.phase = 'READY'
-          AND a.imageGrant = 'FULL' AND a.videoGrant = 'FULL' AND v.committedAccessEpoch = a.accessEpoch
+          AND a.imageGrant = 'FULL' AND v.committedAccessEpoch = a.accessEpoch
         WHERE v.mounted = 1 AND v.reconcileState = 'READY')
       AND (NOT EXISTS (SELECT 1 FROM media_item AS m WHERE $SAME_ITEM)
         OR (media_pin.scopeKind = 'DIRECTORY' AND EXISTS (SELECT 1 FROM media_item AS m WHERE $SAME_ITEM

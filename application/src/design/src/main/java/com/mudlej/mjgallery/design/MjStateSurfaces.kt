@@ -97,7 +97,7 @@ fun MjEmptyState(
     MjStateSurface(title, message, modifier, MjStateSymbol.EMPTY, actionLabel = actionLabel, onAction = onAction)
 }
 
-enum class MjPermissionScope { IMAGES, VIDEOS, IMAGES_AND_VIDEOS }
+enum class MjPermissionScope { IMAGES }
 
 @Composable
 fun MjPermissionState(
@@ -107,8 +107,6 @@ fun MjPermissionState(
 ) {
     val message = when (scope) {
         MjPermissionScope.IMAGES -> stringResource(R.string.design_permission_images)
-        MjPermissionScope.VIDEOS -> stringResource(R.string.design_permission_videos)
-        MjPermissionScope.IMAGES_AND_VIDEOS -> stringResource(R.string.design_permission_both)
     }
     MjStateSurface(
         title = stringResource(R.string.design_permission_title),

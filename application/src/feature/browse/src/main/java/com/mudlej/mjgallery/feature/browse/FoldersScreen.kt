@@ -195,7 +195,7 @@ internal fun FoldersScreen(
                 FoldersState.Opening -> Box(modifier)
                 is FoldersState.Redirect -> MjLoadingState(stringResource(R.string.browse_folders_loading), modifier = below)
                 FoldersState.Loading -> MjLoadingState(stringResource(R.string.browse_folders_loading), modifier = below)
-                is FoldersState.PermissionRequired -> MjPermissionState(MjPermissionScope.IMAGES_AND_VIDEOS, onRequestAccess, below)
+                is FoldersState.PermissionRequired -> MjPermissionState(MjPermissionScope.IMAGES, onRequestAccess, below)
                 is FoldersState.Empty -> if (headerBlock == null) MjEmptyState(stringResource(if (state.scope.isPartial)
                     R.string.browse_empty_selection_title else R.string.browse_folders_empty),
                     stringResource(R.string.browse_folders_empty_message), below) else Unit

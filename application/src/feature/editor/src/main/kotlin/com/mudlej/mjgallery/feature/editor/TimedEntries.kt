@@ -6,22 +6,6 @@ import com.mudlej.mjgallery.media.edit.EditRecipe
 import com.mudlej.mjgallery.media.edit.EditStateFormat
 import com.mudlej.mjgallery.media.edit.ListedFrames
 import com.mudlej.mjgallery.media.edit.VideoEdit
-import com.mudlej.mjgallery.media.edit.VideoSource
-
-internal object VideoEntryFormat {
-    fun encode(entry: EditorEntry): ByteArray = EditorEntryFormat.encode(entry)
-
-    fun decode(bytes: ByteArray, source: VideoSource): EditorEntry? {
-        val record = EditStateFormat.decode(bytes) ?: return null
-        val aspect = EditorEntryFormat.aspect(record) ?: return null
-        val recipe = record.recipe
-        val video = recipe.video ?: return null
-        val minimum = source.minimumLengthMs(video.speed)
-        if (!recipe.crop.fits(source.width, source.height) || video.trimEndMs > source.durationMs ||
-            video.parts.any { it.lengthMs < minimum }) return null
-        return EditorEntry(recipe, aspect)
-    }
-}
 
 internal object AnimatedEntryFormat {
     fun recipe(span: TrimSpan, source: AnimatedSource) =

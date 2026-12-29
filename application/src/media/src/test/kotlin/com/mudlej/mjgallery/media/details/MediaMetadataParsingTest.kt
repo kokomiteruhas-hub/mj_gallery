@@ -1,6 +1,5 @@
 package com.mudlej.mjgallery.media.details
 
-import com.mudlej.mjgallery.domain.media.HdrFormat
 import com.mudlej.mjgallery.domain.media.ImageOrientation
 import com.mudlej.mjgallery.domain.media.parseExifDateTime
 import java.time.LocalDateTime
@@ -46,16 +45,6 @@ class MediaMetadataParsingTest {
         assertNull(exifCoordinates("33/1,53/1", "N", "35/1,29/1,4373/100", "W"))
     }
 
-    @Test fun `codec names are friendly and unknown mimes stay exact`() {
-        assertEquals("H.264", codecName("video/avc"))
-        assertEquals("HEVC", codecName("video/hevc"))
-        assertEquals("AV1", codecName("video/av01"))
-        assertEquals("VP9", codecName("video/x-vnd.on2.vp9"))
-        assertEquals("AAC", codecName("audio/mp4a-latm"))
-        assertEquals("Opus", codecName("audio/opus"))
-        assertEquals("video/x-unknown", codecName("video/x-unknown"))
-    }
-
     @Test fun `exif date keeps the recorded wall time and offset only when valid`() {
         val recorded = requireNotNull(parseExifDateTime("2024:06:01 18:30:05", "+03:00"))
         assertEquals(LocalDateTime.of(2024, 6, 1, 18, 30, 5), recorded.dateTime)
@@ -66,15 +55,9 @@ class MediaMetadataParsingTest {
         assertNull(parseExifDateTime(null, "+03:00"))
     }
 
-    @Test fun `exif orientation and hdr signals`() {
+    @Test fun `exif orientation`() {
         assertEquals(ImageOrientation(90, false), exifOrientation(6))
         assertEquals(ImageOrientation(270, true), exifOrientation(5))
         assertNull(exifOrientation(0))
-        assertEquals(HdrFormat.HLG, hdrFormat(listOf("video/hevc"), 7))
-        assertEquals(HdrFormat.HDR10, hdrFormat(listOf("video/hevc"), 6))
-        assertEquals(HdrFormat.DOLBY_VISION, hdrFormat(listOf("video/dolby-vision", "video/hevc"), 6))
-        assertNull(hdrFormat(listOf("video/avc"), 3))
-        assertEquals("BT.2020", colorStandardName(6))
-        assertNull(colorStandardName(0))
     }
 }

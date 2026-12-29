@@ -8,14 +8,12 @@ import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Test
 
 class MediaTypeBadgeTest {
-    @Test fun `videos and GIFs are badged and other images are not`() {
-        assertEquals(MediaBadge.VIDEO, tile(MediaKind.VIDEO, "video/mp4").badge(enabled = true))
+    @Test fun `GIFs are badged and other images are not`() {
         assertEquals(MediaBadge.GIF, tile(MediaKind.IMAGE, "image/gif").badge(enabled = true))
         assertNull(tile(MediaKind.IMAGE, "image/jpeg").badge(enabled = true))
     }
 
     @Test fun `nothing is badged once badges are turned off`() {
-        assertNull(tile(MediaKind.VIDEO, "video/mp4").badge(enabled = false))
         assertNull(tile(MediaKind.IMAGE, "image/gif").badge(enabled = false))
         assertNull(tile(MediaKind.IMAGE, "image/jpeg").badge(enabled = false))
     }

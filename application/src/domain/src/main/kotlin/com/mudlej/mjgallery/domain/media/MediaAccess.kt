@@ -7,7 +7,7 @@ data class MediaAccessScope(
     val videos: MediaGrant,
 ) {
     val bothDenied: Boolean get() = images == MediaGrant.DENIED && videos == MediaGrant.DENIED
-    val isPartial: Boolean get() = images != MediaGrant.FULL || videos != MediaGrant.FULL
+    val isPartial: Boolean get() = images != MediaGrant.FULL
     val imagesDenied: Boolean get() = images == MediaGrant.DENIED
     val videosDenied: Boolean get() = videos == MediaGrant.DENIED
     val hasSelectedAccess: Boolean get() = images == MediaGrant.SELECTED || videos == MediaGrant.SELECTED

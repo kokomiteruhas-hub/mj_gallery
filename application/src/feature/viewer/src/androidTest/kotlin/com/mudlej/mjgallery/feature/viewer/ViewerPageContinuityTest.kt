@@ -34,7 +34,6 @@ import com.mudlej.mjgallery.library.ViewerWindow
 import com.mudlej.mjgallery.media.AnimatedMediaEngineFactory
 import com.mudlej.mjgallery.media.PreviewLoader
 import com.mudlej.mjgallery.media.StillZoomRenderer
-import com.mudlej.mjgallery.media.VideoSessionEngineFactory
 import com.mudlej.mjgallery.media.ViewerFrame
 import com.mudlej.mjgallery.media.ViewerMediaFailure
 import kotlinx.coroutines.CompletableDeferred
@@ -80,7 +79,6 @@ class ViewerPageContinuityTest {
             images.replacement = CompletableDeferred()
             aWindow.value = ViewerWindow(emptyList(), source, emptyList(), 0, 1, 1).right()
             model = ViewerViewModel(SavedStateHandle(), reader, UnusedHiddenMedia,
-                VideoSessionEngineFactory { error("Still-only viewer") },
                 AnimatedMediaEngineFactory { error("Still-only viewer") }, images, { it.toViewerBundle() })
             model.open(MediaViewingRequest(MediaCollection(MediaCollectionMembership.Timeline), source))
             model.attach(2160, 2400)
@@ -107,7 +105,6 @@ class ViewerPageContinuityTest {
         var closed: MediaViewingRequest? = null
         compose.runOnIdle {
             model = ViewerViewModel(saved, reader, UnusedHiddenMedia,
-                VideoSessionEngineFactory { error("Still-only viewer") },
                 AnimatedMediaEngineFactory { error("Still-only viewer") }, images, { it.toViewerBundle() })
             model.open(MediaViewingRequest(MediaCollection(MediaCollectionMembership.Timeline), a))
             model.attach(1080, 2400)
@@ -160,7 +157,6 @@ class ViewerPageContinuityTest {
     private fun exercise(clearCache: Boolean) {
         compose.runOnIdle {
             model = ViewerViewModel(SavedStateHandle(), reader, UnusedHiddenMedia,
-                VideoSessionEngineFactory { error("Still-only viewer") },
                 AnimatedMediaEngineFactory { error("Still-only viewer") }, images, { it.toViewerBundle() })
             model.open(MediaViewingRequest(MediaCollection(MediaCollectionMembership.Timeline), a))
             model.attach(1080, 2400)

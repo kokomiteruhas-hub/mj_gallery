@@ -1,6 +1,5 @@
 package com.mudlej.mjgallery.feature.browse
 
-import android.text.format.DateUtils
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -33,31 +32,28 @@ import java.util.TimeZone
 
 val LocalMediaTypeBadges = staticCompositionLocalOf { true }
 
-internal enum class MediaBadge { VIDEO, GIF }
+internal enum class MediaBadge { GIF }
 
 internal fun MediaTile.badge(enabled: Boolean): MediaBadge? = when {
     !enabled -> null
-    key.kind == MediaKind.VIDEO -> MediaBadge.VIDEO
     gif -> MediaBadge.GIF
     else -> null
 }
 
 @Composable
 internal fun MediaTypeBadge(tile: MediaTile, modifier: Modifier = Modifier) {
-    val video = (tile.badge(LocalMediaTypeBadges.current) ?: return) == MediaBadge.VIDEO
+    if (tile.badge(LocalMediaTypeBadges.current) == null) return
     Row(
         modifier = modifier
             .padding(6.dp)
             .background(MjMediaOverlay.container, RoundedCornerShape(50))
-            .padding(start = if (video) 4.dp else 7.dp, end = 7.dp, top = 2.dp, bottom = 2.dp)
+            .padding(horizontal = 7.dp, vertical = 2.dp)
             .clearAndSetSemantics {}
-            .testTag(if (video) "timeline-duration" else "timeline-gif"),
+            .testTag("timeline-gif"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        if (video) Icon(Icons.Filled.PlayArrow, null, tint = MjMediaOverlay.content, modifier = Modifier.size(16.dp))
         Text(
-            text = if (video) tile.durationText() else "GIF",
+            text = "GIF",
             color = MjMediaOverlay.content,
             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold),
             maxLines = 1,
@@ -67,12 +63,8 @@ internal fun MediaTypeBadge(tile: MediaTile, modifier: Modifier = Modifier) {
 
 private val MediaTile.gif get() = mimeType == "image/gif"
 
-private fun MediaTile.durationText() = DateUtils.formatElapsedTime((durationMillis / 1_000L).coerceAtLeast(0L))
-
 @Composable
 internal fun mediaTypeDescription(tile: MediaTile, isolatedName: String): String = when {
-    tile.key.kind == MediaKind.VIDEO -> stringResource(R.string.browse_trash_video_duration,
-        stringResource(R.string.browse_timeline_video_description, isolatedName), tile.durationText())
     tile.gif -> stringResource(R.string.browse_timeline_gif_description, isolatedName)
     else -> isolatedName
 }
