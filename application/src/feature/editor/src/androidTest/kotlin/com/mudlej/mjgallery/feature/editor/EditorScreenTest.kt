@@ -230,7 +230,7 @@ class EditorScreenTest {
         compose.onNodeWithTag("editor-save").performClick()
         compose.waitForIdle()
         compose.onNodeWithTag("editor-replace").assertIsNotEnabled()
-        compose.onNodeWithText("Replace original is not available because MJ Gallery cannot add a file to this item's folder.")
+        compose.onNodeWithText("Replace original is not available because My Album cannot add a file to this item's folder.")
             .performScrollTo().assertIsDisplayed()
         compose.onNodeWithText("This image is saved as JPEG because its format cannot be written.").assertIsDisplayed()
         compose.onNodeWithText("The saved location in this photo cannot be read, so it will not be kept.").assertIsDisplayed()

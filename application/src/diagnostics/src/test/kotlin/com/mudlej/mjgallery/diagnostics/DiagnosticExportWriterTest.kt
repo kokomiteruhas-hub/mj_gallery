@@ -96,7 +96,7 @@ class DiagnosticExportWriterTest {
                 entries.keys,
             )
             assertEquals(
-                "MJ Gallery local diagnostic export\n" +
+                "My Album local diagnostic export\n" +
                     "schema: 1\n" +
                     "authority: non-authoritative observability only\n" +
                     "records: 2\n" +

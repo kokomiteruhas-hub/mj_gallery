@@ -13,7 +13,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
-const val EDIT_COPY_ALBUM_PATH = "Pictures/MJ Gallery/"
+const val EDIT_COPY_ALBUM_PATH = "Pictures/My Album/"
 internal const val EDIT_COPY_VOLUME = "external_primary"
 
 enum class EditCommitMode { SAVE_COPY, REPLACE, CONVERT }

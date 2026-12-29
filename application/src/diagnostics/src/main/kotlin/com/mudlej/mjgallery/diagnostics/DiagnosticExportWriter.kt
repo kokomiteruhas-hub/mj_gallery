@@ -157,7 +157,7 @@ internal class DiagnosticExportWriter(
             .joinToString(separator = "\n", postfix = if (snapshot.validLines.any { marker in it }) "\n" else "")
 
     private fun manifest(snapshot: DiagnosticStorageSnapshot): String = buildString {
-        appendLine("MJ Gallery local diagnostic export")
+        appendLine("My Album local diagnostic export")
         appendLine("schema: 1")
         appendLine("authority: non-authoritative observability only")
         appendLine("records: ${snapshot.validRecords}")

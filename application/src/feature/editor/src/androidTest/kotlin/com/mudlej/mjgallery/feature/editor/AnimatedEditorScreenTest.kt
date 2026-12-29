@@ -186,7 +186,7 @@ class AnimatedEditorScreenTest {
 
     @Test fun aRefusedFileSaysWhyAndOffersOnlyClose() {
         show(failure = AnimatedFailure.TOO_LARGE)
-        compose.onNodeWithText("This GIF is too large to trim. MJ Gallery trims GIFs up to 32 MB and about 2 megapixels per frame.")
+        compose.onNodeWithText("This GIF is too large to trim. My Album trims GIFs up to 32 MB and about 2 megapixels per frame.")
             .assertIsDisplayed()
         compose.onNode(hasContentDescription("Close editor")).assertIsDisplayed()
         compose.onAllNodes(hasTestTag("editor-save")).assertCountEquals(0)

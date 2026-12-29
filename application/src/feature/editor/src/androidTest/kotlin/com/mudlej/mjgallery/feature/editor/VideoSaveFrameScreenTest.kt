@@ -98,7 +98,7 @@ class VideoSaveFrameScreenTest {
         with(compose.density) { assertTrue("height ${bounds.height.toDp()}", bounds.height.toDp() >= 48.dp) }
         button().performClick()
         compose.waitUntil(5_000) { coordinator.requests.isNotEmpty() && !model.state.value.frameSaving }
-        compose.onNodeWithText("Frame saved as a photo in the MJ Gallery album").assertIsDisplayed()
+        compose.onNodeWithText("Frame saved as a photo in the My Album album").assertIsDisplayed()
         assertNull(model.state.value.exit)
         val request = coordinator.requests.single()
         assertEquals(EditCommitMode.SAVE_COPY, request.mode)
@@ -123,7 +123,7 @@ class VideoSaveFrameScreenTest {
         assertTrue("button $bounds within $width", bounds.center.x < width.center.x)
         button().performClick()
         compose.waitUntil(5_000) { coordinator.requests.isNotEmpty() && !model.state.value.frameSaving }
-        compose.onNodeWithText("حُفظ الإطار كصورة في ألبوم MJ Gallery").assertIsDisplayed()
+        compose.onNodeWithText("حُفظ الإطار كصورة في ألبوم My Album").assertIsDisplayed()
     }
 
     private class FrameEngine(private val video: DeviceVideoEngine, private val hdr: Boolean) : VideoEditEngine by video {
