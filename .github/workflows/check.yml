@@ -27,7 +27,7 @@ jobs:
           allprojects { tasks.withType(Test).configureEach { timeout = java.time.Duration.ofMinutes(8) } }
           G
       - name: Record missing checksums
-        run: application/gradlew -p application :app:assembleDev testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification lenient --write-verification-metadata sha256
+        run: application/gradlew -p application :app:assembleDev :app:assembleRelease testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification lenient --write-verification-metadata sha256 --write-locks --no-configuration-cache
       - name: Metadata and lockfile diff
         if: always()
         run: |
@@ -37,5 +37,10 @@ jobs:
       - name: Strict build, unit tests, lint, device-test compile
         if: always()
         run: |
-          application/gradlew -p application :app:assembleDev testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification strict
+          application/gradlew -p application :app:assembleDev :app:assembleRelease testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification strict
           ls -l application/src/app/build/outputs/apk/dev/
+      - name: Lint errors and test failures
+        if: always()
+        run: |
+          find application -path '*reports/lint-results-*' -name '*.xml' -print0 | xargs -0 -r grep -H -A8 'severity="Error"\|severity="Fatal"' | head -300 || true
+          find application -path '*test-results*' -name '*.xml' -print0 | xargs -0 -r grep -H -A5 '<failure' | head -200 || true
