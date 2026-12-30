@@ -219,7 +219,7 @@ private fun EditorCommitSheet(facts: SaveFacts, actions: CommitActions) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(warning.text(), named(warning, LocalResources.current.configuration.locales[0])),
+                        Text(stringResource(warning.text(), facts.named(warning, LocalResources.current.configuration.locales[0])),
                             Modifier.testTag("editor-warning-${warning.name}"),
                             style = MaterialTheme.typography.bodyMedium)
                         if (warning == EditWarning.LOCATION_NOT_READABLE) {
@@ -312,8 +312,13 @@ private fun EditorFailureDialog(stage: EditorCommitStage.Failed, onDismiss: () -
         })
 }
 
-private fun named(warning: EditWarning, locale: Locale): String =
-    if (warning == EditWarning.DEPTH_REDUCED) NumberFormat.getIntegerInstance(locale).format(8) else ""
+private fun SaveFacts.named(warning: EditWarning, locale: Locale): String = when (warning) {
+    EditWarning.DEPTH_REDUCED -> NumberFormat.getIntegerInstance(locale).format(8)
+    EditWarning.FORMAT_CONVERSION -> formatName()
+    else -> ""
+}
+
+private fun SaveFacts.formatName(): String = ltrIsolated(output?.mimeType.orEmpty().substringAfter('/').uppercase(Locale.ROOT))
 
 internal fun EditWarning.text(): Int = when (this) {
     EditWarning.FORMAT_CONVERSION -> R.string.editor_warning_format

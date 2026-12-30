@@ -182,13 +182,6 @@ class SettingsWorkflowViewModelTest {
         assertFalse(model.state.value.updating)
     }
 
-        runCurrent()
-        model.setCleanSharedVideos(false)
-        runCurrent()
-
-        assertEquals(listOf("clean-videos:true", "clean-videos:false"), store.calls)
-    }
-
     @Test
     fun `turning on ask how to share clears a remembered choice and cannot turn it off`() = runTest(main.dispatcher.scheduler) {
         val store = FakePreferenceStore()

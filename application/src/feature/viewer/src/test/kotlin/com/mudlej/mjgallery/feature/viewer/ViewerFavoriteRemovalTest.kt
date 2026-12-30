@@ -106,7 +106,7 @@ class ViewerFavoriteRemovalTest {
     }
 
     private fun model() = ViewerViewModel(SavedStateHandle(), Reader(), NoHidden,
-        { error("No video in this test") }, { error("No animation in this test") }, Previews, { null })
+        { error("No animation in this test") }, Previews, { null })
 
     private fun request(membership: MediaCollectionMembership, item: MediaTile) =
         MediaViewingRequest(MediaCollection(membership), item)

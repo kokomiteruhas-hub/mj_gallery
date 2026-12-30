@@ -146,7 +146,7 @@ class ViewerArrivingTest {
 
     private fun listed(revision: Long) = ViewerWindow(emptyList(), taken, listOf(older), 0, 2, revision).right()
 
-    private fun model(awaitReadable: suspend () -> Unit) = ViewerViewModel(SavedStateHandle(), Reader(), NoHidden, { error("No video") }, { error("No animation") },
+    private fun model(awaitReadable: suspend () -> Unit) = ViewerViewModel(SavedStateHandle(), Reader(), NoHidden, { error("No animation") },
         Previews(), { null }, null, awaitReadable)
 
     private fun tile(id: Long, name: String, size: Long) = MediaTile(MediaKey.create("external_primary", MediaKind.IMAGE, id).getOrNull()!!,

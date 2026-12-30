@@ -206,7 +206,7 @@ class ViewerPinnedTest {
 
     private fun model(pins: Pins, hidden: HiddenMedia = Hidden {}) = ViewerViewModel(
         SavedStateHandle(), pins, hidden,
-        { error("No video in this test") }, { error("No animation in this test") }, Previews(), { null }, null,
+        { error("No animation in this test") }, Previews(), { null }, null,
     )
 
     private fun request(item: MediaTile) = MediaViewingRequest(MediaCollection(pinned), item)

@@ -76,7 +76,7 @@ class ViewerReplacedTest {
 
     private fun window(item: MediaTile) = windows.getOrPut(item.key) { MutableStateFlow(null) }
 
-    private fun model() = ViewerViewModel(SavedStateHandle(), Reader(), NoHidden, { error("No video") }, { error("No animation") },
+    private fun model() = ViewerViewModel(SavedStateHandle(), Reader(), NoHidden, { error("No animation") },
         Previews, { null }, null)
 
     private fun tile(id: Long, name: String, size: Long) = MediaTile(MediaKey.create("external_primary", MediaKind.IMAGE, id).getOrNull()!!,

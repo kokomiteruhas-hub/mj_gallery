@@ -242,7 +242,7 @@ class ViewerHiddenChangeTest {
         tips: PreferenceStore? = null,
     ) = ViewerViewModel(
         saved, Reader(membership), hidden,
-        { error("No video in this test") }, { error("No animation in this test") }, Previews(), { null }, tips,
+        { error("No animation in this test") }, Previews(), { null }, tips,
     )
 
     private fun request(membership: MediaCollectionMembership, item: MediaTile) =

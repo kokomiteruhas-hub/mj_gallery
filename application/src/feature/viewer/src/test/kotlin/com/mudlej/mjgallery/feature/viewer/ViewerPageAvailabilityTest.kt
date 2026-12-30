@@ -136,7 +136,7 @@ class ViewerPageAvailabilityTest {
         reader: ViewerReader,
         images: PreviewLoader = Previews,
         saved: SavedStateHandle = SavedStateHandle(),
-    ) = ViewerViewModel(saved, reader, NoHidden, { error("No video") }, { error("No animation") }, images, { null }, null)
+    ) = ViewerViewModel(saved, reader, NoHidden, { error("No animation") }, images, { null }, null)
 
     private fun request(item: MediaTile) =
         MediaViewingRequest(MediaCollection(MediaCollectionMembership.Timeline, TimelineDirection.NEWEST_FIRST), item)

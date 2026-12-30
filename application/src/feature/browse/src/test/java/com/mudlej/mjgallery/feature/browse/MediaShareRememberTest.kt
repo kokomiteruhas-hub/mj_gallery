@@ -56,6 +56,18 @@ class MediaShareRememberTest {
         } finally { model.dismiss() }
     }
 
+    @Test fun `a remembered mode skips the review and still checks access`() = runBlocking {
+        val store = ConfirmStore().apply { updateShareChoice(ShareChoice.ORIGINAL) }
+        val validator = Validator().apply { rejected = setOf(gif.key) }
+        val model = MediaShareViewModel(validator, Exporter(), store)
+        try {
+            model.review(listOf(photo, gif))
+            val partial = model.state.value as MediaShareState.Partial
+            assertEquals(MediaShareMode.ORIGINAL, partial.mode)
+            assertEquals(1, validator.calls)
+            model.dismiss()
+
+            store.updateShareChoice(ShareChoice.WITHOUT_METADATA)
             validator.rejected = emptySet()
             model.review(listOf(photo))
             val ready = model.state.value as MediaShareState.Ready
