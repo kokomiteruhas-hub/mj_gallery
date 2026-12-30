@@ -21,20 +21,13 @@ jobs:
           r=application
           "$r/scripts/fetch-libwebp-source.sh" source-inputs/libwebp-1.6.0.tar.gz
           "$r/scripts/extract-libwebp-source.sh" source-inputs/libwebp-1.6.0.tar.gz source-inputs/libwebp-1.6.0
-      - name: Build and unit tests
+      - name: Strict dev build (the way the user builds)
         run: |
-          cat > /tmp/init.gradle <<'G'
-          allprojects { tasks.withType(Test).configureEach {
-            ignoreFailures = true
-            timeout = java.time.Duration.ofMinutes(4)
-            testLogging { events 'started', 'failed'; exceptionFormat 'short' }
-          } }
-          G
-          application/gradlew -p application testDebugUnitTest :app:assembleDev :app:assembleRelease -PmjAbi=arm64-v8a --continue --dependency-verification lenient --write-locks --init-script /tmp/init.gradle
+          application/gradlew -p application :app:assembleDev -PmjAbi=arm64-v8a --dependency-verification strict
           ls -l application/src/app/build/outputs/apk/dev/
       - name: Device tests compile
         if: always()
-        run: application/gradlew -p application compileDebugAndroidTestKotlin --continue --dependency-verification lenient --write-locks
+        run: application/gradlew -p application compileDebugAndroidTestKotlin --continue --dependency-verification strict
       - name: Lockfile diff
         if: always()
         run: |

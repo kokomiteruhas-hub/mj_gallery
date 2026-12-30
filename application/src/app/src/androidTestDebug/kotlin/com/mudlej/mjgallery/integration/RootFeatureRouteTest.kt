@@ -66,7 +66,7 @@ class RootFeatureRouteTest {
                 BrowseState<Any>(
                     root,
                     BrowseLayout.GRID,
-                    BrowseContent.PermissionRequired(com.mudlej.mjgallery.design.MjPermissionScope.IMAGES_AND_VIDEOS),
+                    BrowseContent.PermissionRequired(com.mudlej.mjgallery.design.MjPermissionScope.IMAGES),
                 ),
                 BrowseCallbacks(
                     {}, {}, {}, { settingsRequests.incrementAndGet() }, {}, {}, {}, {}, {},

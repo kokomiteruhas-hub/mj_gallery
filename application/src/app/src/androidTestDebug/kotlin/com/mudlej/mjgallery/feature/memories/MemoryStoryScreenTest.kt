@@ -87,7 +87,6 @@ class MemoryStoryScreenTest {
         holdEnded = { calls += "release" },
         dragStarted = {},
         dragEnded = {},
-        toggleMute = { calls += "mute" },
         close = { calls += "close" },
         share = { calls += "share ${it.key.mediaStoreId}" },
         openInViewer = { calls += "viewer ${it.key.mediaStoreId}" },
@@ -221,17 +220,6 @@ class MemoryStoryScreenTest {
     }
 
     @Test
-    fun aVideoOffersMuteAndAPausedStoryOffersPlay() {
-        show(state(VIDEO, ordinal = 0, count = 2, kind = StoryMediaKind.VIDEO, playing = false, muted = true))
-
-        compose.onNodeWithTag(MEMORY_STORY_MEDIA_TEST_TAG).assert(descriptionStartsWith("Video, August 16, 2026 · "))
-        compose.onNodeWithContentDescription("Pause").assertDoesNotExist()
-        compose.onNodeWithContentDescription("Play").performClick()
-        compose.onNodeWithContentDescription("Unmute").performClick()
-        compose.runOnIdle { assertEquals(listOf("play", "mute"), calls) }
-    }
-
-    @Test
     fun tapsOnTheStartThirdGoBackAndElsewhereGoForward() {
         show(state(PHOTO, 3, 9))
 
@@ -349,14 +337,6 @@ class MemoryStoryScreenTest {
         compose.runOnIdle { assertTrue(calls.isEmpty()) }
     }
 
-    @Test
-    fun aVideoNeverShowsTheZoomable() {
-        val zoom = FakeZoomRenderer()
-        show(state(VIDEO, 0, 2, kind = StoryMediaKind.VIDEO), zoom)
-        compose.waitForIdle()
-        compose.onNodeWithTag(ZOOM_TEST_TAG).assertDoesNotExist()
-    }
-
     private fun show(state: MemoryStoryState, zoom: StoryZoomRenderer? = null) =
         compose.setContent { Localized("en-US", LayoutDirection.Ltr) { Story(state, zoom) } }
 
@@ -369,7 +349,6 @@ class MemoryStoryScreenTest {
                     progress = { 0.4f },
                     actions = actions,
                     images = FakeImages,
-                    video = null,
                     gif = null,
                     zoom = zoom,
                     onExited = {},
@@ -432,7 +411,6 @@ class MemoryStoryScreenTest {
         val TARGET: LocalDate = LocalDate.of(2026, 8, 16)
         val COHORT = MemoryCohort(MemoryMilestone(MemoryMilestoneUnit.MONTHS, 3), TARGET.toEpochDay(), ZONE.id)
         val PHOTO = tile(7, MediaKind.IMAGE, "image/jpeg")
-        val VIDEO = tile(8, MediaKind.VIDEO, "video/mp4")
 
         fun tile(id: Long, kind: MediaKind, mime: String) = MediaTile(
             requireNotNull(MediaKey.create("external_primary", kind, id).getOrNull()),
@@ -448,7 +426,6 @@ class MemoryStoryScreenTest {
             unavailable: Boolean = false,
             removed: Boolean = false,
             playing: Boolean = true,
-            muted: Boolean = true,
         ) = MemoryStoryState(
             cohort = COHORT,
             item = item,
@@ -459,7 +436,6 @@ class MemoryStoryScreenTest {
             unavailable = unavailable,
             removed = removed,
             playing = playing,
-            muted = muted,
         )
     }
 }
