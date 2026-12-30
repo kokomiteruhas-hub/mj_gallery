@@ -167,6 +167,75 @@ class MediaSelectionShareInstalledTest {
         ui.device.pressBack()
     }
 
+    @Test fun timelineSelectionRotationMixedSharingAndViewerSharing() {
+        InstalledShellScenarioFixture.launch().use { fixture ->
+            val ui = fixture.ui
+            val context = ui.instrumentation.targetContext
+            val resolver = context.contentResolver
+            val sources = seed(fixture)
+            try {
+                ui.clickSelectableText("Timeline")
+                item(fixture, sources[1], false)
+                item(fixture, sources[0], false).longClick()
+                ui.waitForText("1 selected")
+                assertFalse(ui.device.hasObject(By.desc("Main destinations")))
+                item(fixture, sources[1], false).click()
+                ui.waitForText("2 selected")
+                fixture.activity.recreate()
+                ui.waitForText("2 selected")
+                share(fixture, "Received 2 image/png read-only", sources)
+                ui.waitForText("2 selected")
+                ui.device.pressBack()
+                ui.waitForRootNavigation()
+                assertFalse(ui.device.hasObject(By.text("2 selected")))
+                item(fixture, sources[0], false).click()
+                assertTrue(ui.device.wait(Until.hasObject(By.res("media-viewer")), 5000))
+                share(fixture, "Received 1 image/png read-only", listOf(sources[0]))
+                assertTrue(ui.device.wait(Until.hasObject(By.res("media-viewer")), 5000))
+                ui.device.pressBack()
+                ui.waitForRootNavigation()
+            } finally {
+                resolver.delete(sources[0], null, null)
+                resolver.delete(sources[1], null, null)
+            }
+        }
+    }
+
+    @Test fun withoutMetadataSharesVerifiedCopiesUnderNeutralNames() {
+        InstalledShellScenarioFixture.launch().use { fixture ->
+            val ui = fixture.ui
+            val resolver = ui.instrumentation.targetContext.contentResolver
+            val sources = seed(fixture, exif = true)
+            try {
+                ui.clickSelectableText("Timeline")
+                item(fixture, sources[1], false)
+                item(fixture, sources[0], false).longClick()
+                ui.waitForText("1 selected")
+                item(fixture, sources[1], false).click()
+                ui.waitForText("2 selected")
+                requireNotNull(ui.device.wait(Until.findObject(By.desc("Share").enabled(true)), 5000)).click()
+                ui.waitForText("Without metadata").click()
+                val report = receive(fixture)
+                assertEquals("Received 2 image/jpeg read-only", report.first())
+                val streams = report.filter { it.startsWith("content://") }.map(Uri::parse)
+                assertEquals(2, streams.size)
+                assertTrue("Copies must come from the private provider: $streams", streams.all { it.authority?.endsWith(".privateshare") == true })
+                val meta = report.filter { it.startsWith("meta: ") }
+                assertEquals(2, meta.size)
+                meta.forEach { line ->
+                    assertTrue("Neutral name and no metadata: $line",
+                        line.matches(Regex("meta: MJ_[a-z0-9]{8}\\.jpg location=false date=false camera=false")))
+                }
+                ui.device.pressBack()
+                streams.forEach { uri ->
+                    assertThrows(java.io.FileNotFoundException::class.java) { resolver.openFileDescriptor(uri, "w")?.close() }
+                    assertThrows(java.io.FileNotFoundException::class.java) { resolver.openFileDescriptor(uri, "rw")?.close() }
+                }
+                ui.waitForText("2 selected")
+            } finally { sources.forEach { resolver.delete(it, null, null) } }
+        }
+    }
+
     private fun item(fixture: InstalledShellScenarioFixture, uri: Uri, video: Boolean): androidx.test.uiautomator.UiObject2 {
         val ui = fixture.ui
         val name = requireNotNull(ui.instrumentation.targetContext.contentResolver.query(uri,

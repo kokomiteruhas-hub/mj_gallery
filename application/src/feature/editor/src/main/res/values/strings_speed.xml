@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="editor_tool_speed">Speed</string>
-    <string name="editor_speed_value">%1$s×</string>
-    <string name="editor_speed_spoken">%1$s times normal speed</string>
-    <string name="editor_speed_length">Saved length %1$s</string>
-    <string name="editor_speed_pitch">The sound keeps its pitch.</string>
-    <string name="editor_speed_limit">Greyed-out speeds would make a part too short.</string>
-</resources>

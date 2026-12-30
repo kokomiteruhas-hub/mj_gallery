@@ -128,4 +128,12 @@ class EditInboxTest {
         assertTrue(kept.exists())
         assertEquals(kept.name, inbox.slotOf(subject))
     }
+
+    @Test fun theHeadIsSniffedByTheImageSniffer() {
+        val jpeg = jpeg()
+        val head = stills.file("head.part").apply { writeBytes(jpeg.readBytes().copyOf(16)) }
+        assertEquals(MediaKind.IMAGE, headKind(head))
+        head.writeBytes(ByteArray(64 * 1024))
+        assertNull(headKind(head))
+    }
 }

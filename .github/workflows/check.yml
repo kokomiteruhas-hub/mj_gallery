@@ -21,16 +21,21 @@ jobs:
           r=application
           "$r/scripts/fetch-libwebp-source.sh" source-inputs/libwebp-1.6.0.tar.gz
           "$r/scripts/extract-libwebp-source.sh" source-inputs/libwebp-1.6.0.tar.gz source-inputs/libwebp-1.6.0
-      - name: Strict dev build (the way the user builds)
+      - name: Init script
         run: |
-          application/gradlew -p application :app:assembleDev -PmjAbi=arm64-v8a --dependency-verification strict
-          ls -l application/src/app/build/outputs/apk/dev/
-      - name: Device tests compile
-        if: always()
-        run: application/gradlew -p application compileDebugAndroidTestKotlin --continue --dependency-verification strict
-      - name: Lockfile diff
+          cat > /tmp/init.gradle <<'G'
+          allprojects { tasks.withType(Test).configureEach { timeout = java.time.Duration.ofMinutes(8) } }
+          G
+      - name: Record missing checksums
+        run: application/gradlew -p application :app:assembleDev testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification lenient --write-verification-metadata sha256
+      - name: Metadata and lockfile diff
         if: always()
         run: |
           echo LOCKB64-BEGIN
-          git diff --binary -- '*.lockfile' | gzip -9 | base64 -w 4000
+          git diff --binary -- '*.lockfile' '*verification-metadata.xml' | gzip -9 | base64 -w 4000
           echo LOCKB64-END
+      - name: Strict build, unit tests, lint, device-test compile
+        if: always()
+        run: |
+          application/gradlew -p application :app:assembleDev testDebugUnitTest lintDebug compileDebugAndroidTestKotlin -PmjAbi=arm64-v8a --continue --init-script /tmp/init.gradle --dependency-verification strict
+          ls -l application/src/app/build/outputs/apk/dev/

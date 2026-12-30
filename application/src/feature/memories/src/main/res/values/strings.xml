@@ -33,8 +33,6 @@
     <string name="memories_story_play">Play</string>
     <string name="memories_story_pause">Pause</string>
     <string name="memories_story_close">Close</string>
-    <string name="memories_story_mute">Mute</string>
-    <string name="memories_story_unmute">Unmute</string>
     <string name="memories_story_share">Share</string>
     <string name="memories_story_open_in_viewer">Open in Viewer</string>
     <string name="memories_story_unavailable">This item is no longer available</string>

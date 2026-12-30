@@ -414,4 +414,47 @@ class MemoryStoryMachineTest {
         assertEquals(photos[0], story.state.item)
         assertEquals(0, story.state.startMillis)
     }
+
+    @Test
+    fun `the chosen time per photo sets how long a still lasts`() {
+        listOf(3_000L, 5_000L, 8_000L).forEach { millis ->
+            now = 0
+            val story = machine()
+            story.configure(millis)
+            story.show(photos)
+            assertEquals(millis, story.stillRemainingMillis())
+            now = millis / 2
+            assertEquals(0.5f, story.stillFraction())
+            now = millis - 1
+            assertEquals(emptyList<StoryEffect>(), story.tick())
+            assertEquals(photos[0], story.state.item)
+            now = millis
+            story.tick()
+            assertEquals(photos[1], story.state.item)
+            story.follow(photos)
+            assertEquals(millis, story.stillRemainingMillis())
+        }
+    }
+
+    @Test
+    fun `an untouched story keeps five seconds and a second choice is ignored`() {
+        val story = machine()
+        story.show(photos)
+        assertEquals(5_000L, story.stillRemainingMillis())
+        story.configure(0)
+        assertEquals(5_000L, story.stillRemainingMillis())
+        story.configure(8_000)
+        story.configure(3_000)
+        assertEquals(8_000L, story.stillRemainingMillis())
+    }
+
+    @Test
+    fun `a restored story shows its item paused`() {
+        val story = machine(StoryStart(photos[1].storyPosition(), 0), paused = true)
+        story.window(photos[1].key, storyWindow(listOf(photos[0], photos[1]), 1))
+        story.displayed(photos[1].key)
+        assertEquals(photos[1], story.state.item)
+        assertFalse(story.state.playing)
+        assertFalse(story.state.advancing)
+    }
 }

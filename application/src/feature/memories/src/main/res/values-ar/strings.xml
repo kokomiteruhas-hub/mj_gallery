@@ -49,8 +49,6 @@
     <string name="memories_story_play">تشغيل</string>
     <string name="memories_story_pause">إيقاف مؤقت</string>
     <string name="memories_story_close">إغلاق</string>
-    <string name="memories_story_mute">كتم الصوت</string>
-    <string name="memories_story_unmute">إلغاء كتم الصوت</string>
     <string name="memories_story_share">مشاركة</string>
     <string name="memories_story_open_in_viewer">فتح في العارض</string>
     <string name="memories_story_unavailable">لم يعد هذا العنصر متاحًا</string>

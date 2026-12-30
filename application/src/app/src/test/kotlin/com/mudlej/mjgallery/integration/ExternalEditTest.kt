@@ -190,4 +190,42 @@ class ExternalEditTest {
         assertEquals(refused(ExternalEditRefusal.FORMAT), resolve(uri, Fake(rows = mutableMapOf(gif.key to EditRow.Found(gif, true))),
             editable = { false }))
     }
+
+    @Test fun `a files or downloads row opens as the kind MediaStore gives it`() {
+        val image = tile()
+        val rows = mutableMapOf<MediaKey, EditRow>(image.key to EditRow.Found(image, true))
+        listOf("content://media/external/file/42", "content://media/external/downloads/42").forEach { text ->
+            val source = Fake(located = LocatedMedia("external_primary", MediaKind.IMAGE), rows = rows)
+            assertEquals(opened(image), resolve(text, source), text)
+            assertEquals(listOf("access", "locate external FILES 42", "row external_primary 42"), source.reads, text)
+            assertEquals(refused(ExternalEditRefusal.UNSUPPORTED), resolve(text, Fake(located = LocatedMedia("external_primary", null), rows = rows)), text)
+        }
+    }
+
+    @Test fun `an item the app cannot see is not allowed under selected access and unreadable under full access`() {
+        val selected = EditAccess(false, MediaGrant.SELECTED)
+        listOf("content://media/external_primary/images/media/42", "content://media/external/images/media/42").forEach { text ->
+            assertEquals(refused(ExternalEditRefusal.NOT_ALLOWED), resolve(text, Fake(access = selected)), text)
+        }
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE), resolve("content://media/external_primary/images/media/42", Fake()))
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE), resolve("content://media/external/file/42", Fake()))
+        assertTrue(ExternalEditRefusal.NOT_ALLOWED.offersApp)
+    }
+
+    @Test fun `pending, denied, unmounted and failing reads never open the editor`() {
+        val item = tile()
+        val uri = "content://media/external_primary/images/media/42"
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE), resolve(uri, Fake(rows = mutableMapOf(item.key to EditRow.Found(item, false)))))
+        assertEquals(refused(ExternalEditRefusal.NEEDS_ACCESS), resolve(uri, Fake(rows = mutableMapOf(item.key to EditRow.Denied))))
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE), resolve("content://media/5678-dcba/images/media/42", Fake()))
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE), resolve("content://media/external/images/media/42", Fake(failing = true)))
+        assertEquals(refused(ExternalEditRefusal.UNREADABLE),
+            resolve(uri, Fake(rows = mutableMapOf(item.key to EditRow.Found(tile(id = 43), true)))))
+    }
+
+    @Test fun `an item the editor does not support is refused by format`() {
+        val gif = tile(mime = "image/gif")
+        assertEquals(refused(ExternalEditRefusal.FORMAT), resolve("content://media/external_primary/images/media/42",
+            Fake(rows = mutableMapOf(gif.key to EditRow.Found(gif, true))), editable = { false }))
+    }
 }

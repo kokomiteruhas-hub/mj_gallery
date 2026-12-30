@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="editor_tool_audio">Audio</string>
-    <string name="editor_mute">Mute</string>
-    <string name="editor_volume">Volume</string>
-    <string name="editor_volume_limited">Loud parts limited</string>
-    <string name="editor_volume_limited_spoken">Loud parts are limited to avoid distortion.</string>
-</resources>

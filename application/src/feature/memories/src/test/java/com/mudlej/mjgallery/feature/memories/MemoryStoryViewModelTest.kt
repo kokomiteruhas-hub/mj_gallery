@@ -48,6 +48,19 @@ class MemoryStoryViewModelTest {
         Dispatchers.resetMain()
     }
 
+    @Test
+    fun `a restored story shows its saved item paused`() {
+        val model = open(
+            listOf(photos[0], photos[1]),
+            resume(photos[0], 0) + resume(photos[1], 0, prefix = "memories.story.saved"),
+        )
+        assertEquals(photos[1], model.state.value.item)
+        assertFalse(model.state.value.playing)
+        scheduler.advanceTimeBy(60_000)
+        scheduler.runCurrent()
+        assertEquals(photos[1], model.state.value.item)
+    }
+
     private fun open(items: List<MediaTile>, extras: Map<String, Any?> = emptyMap()): MemoryStoryViewModel {
         reader.items.value = items
         val saved = SavedStateHandle(

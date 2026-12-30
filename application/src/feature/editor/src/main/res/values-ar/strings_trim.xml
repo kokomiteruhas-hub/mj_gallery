@@ -13,10 +13,4 @@
     <string name="editor_timeline">الخط الزمني</string>
     <string name="editor_start_handle">مقبض البداية</string>
     <string name="editor_end_handle">مقبض النهاية</string>
-    <string name="editor_split">تقسيم عند المؤشر</string>
-    <string name="editor_part_previous">الجزء السابق</string>
-    <string name="editor_part_next">الجزء التالي</string>
-    <string name="editor_part_count">الجزء %1$s من %2$s</string>
-    <string name="editor_part_remove">حذف الجزء</string>
-    <string name="editor_split_short">تقسيم</string>
 </resources>

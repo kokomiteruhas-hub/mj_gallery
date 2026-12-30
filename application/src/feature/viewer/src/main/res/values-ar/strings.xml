@@ -11,8 +11,6 @@
     <string name="viewer_play">تشغيل</string>
     <string name="viewer_pause">إيقاف مؤقت</string>
     <string name="viewer_replay">إعادة التشغيل</string>
-    <string name="viewer_mute">كتم الصوت</string>
-    <string name="viewer_unmute">إلغاء كتم الصوت</string>
     <plurals name="viewer_rewind">
         <item quantity="zero">رجوع %1$d ثانية</item>
         <item quantity="one">رجوع ثانية واحدة</item>

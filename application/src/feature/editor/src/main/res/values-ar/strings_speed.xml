@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="editor_tool_speed">السرعة</string>
-    <string name="editor_speed_value">%1$s×</string>
-    <string name="editor_speed_spoken">السرعة العادية مضروبة في %1$s</string>
-    <string name="editor_speed_length">المدة بعد الحفظ %1$s</string>
-    <string name="editor_speed_pitch">يحتفظ الصوت بطبقته.</string>
-    <string name="editor_speed_limit">السرعات المعطّلة تجعل أحد الأجزاء أقصر من اللازم.</string>
-</resources>

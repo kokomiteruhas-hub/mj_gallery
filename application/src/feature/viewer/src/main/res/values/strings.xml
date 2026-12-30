@@ -11,8 +11,6 @@
     <string name="viewer_play">Play</string>
     <string name="viewer_pause">Pause</string>
     <string name="viewer_replay">Replay</string>
-    <string name="viewer_mute">Mute</string>
-    <string name="viewer_unmute">Unmute</string>
     <plurals name="viewer_rewind">
         <item quantity="one">Back %1$d second</item>
         <item quantity="other">Back %1$d seconds</item>
