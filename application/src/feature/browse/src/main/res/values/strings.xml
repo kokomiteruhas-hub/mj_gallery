@@ -8,7 +8,7 @@
     <string name="browse_folder_stale_refresh_failed">Showing saved folder content. Refresh failed.</string>
     <string name="browse_folders_loading">Loading folders.</string>
     <string name="browse_folders_empty">No accessible folders</string>
-    <string name="browse_folders_empty_message">No accessible photos or videos have a known folder here.</string>
+    <string name="browse_folders_empty_message">No accessible photos have a known folder here.</string>
     <string name="browse_folders_unavailable">Folders could not be verified. Try again or go back.</string>
     <string name="browse_folder_description">Folder %1$s, %2$s, %3$s</string>
     <string name="browse_folder_external_volume">External (%1$s)</string>
@@ -29,9 +29,9 @@
     <string name="browse_sort_group">Sort and group</string>
     <string name="browse_favorites">Favorites</string>
     <string name="browse_empty_library_title">No accessible media</string>
-    <string name="browse_empty_library_message">No accessible photos or videos.</string>
+    <string name="browse_empty_library_message">No accessible photos.</string>
     <string name="browse_empty_selection_title">Your selected set is empty</string>
-    <string name="browse_empty_selection_message">Change photo and video access to choose media for this library.</string>
+    <string name="browse_empty_selection_message">Change photo access to choose media for this library.</string>
     <string name="browse_empty_search_title">No matching names</string>
     <string name="browse_empty_search_message">Try a different filename, album, or folder name.</string>
     <string name="browse_empty_trash_title">Trash is empty</string>
@@ -53,7 +53,6 @@
     <string name="browse_timeline_page_unavailable">The published Timeline could not be loaded.</string>
     <string name="browse_timeline_retry_more">Retry loading more</string>
     <string name="browse_timeline_preview_unavailable">Preview unavailable</string>
-    <string name="browse_timeline_video_description">%1$s, video</string>
     <string name="browse_timeline_gif_description">%1$s, GIF</string>
     <string name="browse_media_photo">photo</string>
     <string name="browse_media_detail">%1$s, %2$s</string>
@@ -80,7 +79,7 @@
     <string name="browse_albums_change_access">Selected or limited access. Manage access.</string>
     <string name="browse_albums_retry">Retry refreshing Albums</string>
     <string name="browse_albums_empty_title">No albums</string>
-    <string name="browse_albums_empty_message">No accessible photos or videos are inside a physical album.</string>
+    <string name="browse_albums_empty_message">No accessible photos are inside a physical album.</string>
     <string name="browse_albums_unavailable">The current albums could not be verified. No stale collection is shown.</string>
     <string name="browse_albums_page_unavailable">Albums could not be loaded. No unverified collection is shown.</string>
     <string name="browse_album_description">Album %1$s, %2$s, %3$s</string>
@@ -98,7 +97,6 @@
     <string name="browse_album_retry">Retry this album</string>
     <string name="browse_album_loading">Loading album.</string>
     <string name="browse_album_empty_title">Album is empty</string>
-    <string name="browse_album_empty_message">This exact album has no accessible photos or videos.</string>
     <string name="browse_album_unavailable">This exact album could not be verified. No stale media is shown.</string>
     <string name="browse_album_page_unavailable">This exact album could not be loaded. No unverified media is shown.</string>
     <string name="browse_selection_clear">Clear selection</string>
@@ -146,10 +144,10 @@
     <string name="browse_sort_smallest_first">Smallest first</string>
     <string name="browse_search_field_hint">Search by name</string>
     <string name="browse_search_start_title">Search your library</string>
-    <string name="browse_search_start_message">Find photos, videos, albums, and folders by name.</string>
+    <string name="browse_search_start_message">Find photos, albums, and folders by name.</string>
     <string name="browse_search_section_albums">Albums</string>
     <string name="browse_search_section_folders">Folders</string>
-    <string name="browse_search_section_media">Photos and videos</string>
+    <string name="browse_search_section_media">Photos</string>
     <string name="browse_search_show_all">Show all (%1$s)</string>
     <string name="browse_search_show_fewer">Show fewer</string>
     <string name="browse_search_unavailable">Search results could not be loaded.</string>

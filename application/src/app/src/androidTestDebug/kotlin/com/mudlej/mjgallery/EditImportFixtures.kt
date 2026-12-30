@@ -11,7 +11,6 @@ internal object EditImportFixtures {
     const val AUTHORITY = "com.mudlej.mjgallery.test.editimport"
     const val PHOTO = "photo.jpg"
     const val GIF = "anim.gif"
-    const val CLIP = "clip.mp4"
     const val HUGE = "huge.jpg"
     const val STALL = "stall.jpg"
     const val GARBAGE = "garbage.png"
@@ -22,10 +21,8 @@ internal object EditImportFixtures {
     fun seed(context: Context) {
         val work = File(context.cacheDir, "edit-import-fixtures").apply { mkdirs() }
         val photo = File(work, PHOTO).also(::photo)
-        val clip = File(work, CLIP).also { if (!it.exists()) createViewerTestVideo(it) }
         put(context, PHOTO, photo.readBytes())
         put(context, GIF, gif(4))
-        put(context, CLIP, clip.readBytes())
         put(context, GARBAGE, ByteArray(4096) { (it * 31 + 7).toByte() })
     }
 

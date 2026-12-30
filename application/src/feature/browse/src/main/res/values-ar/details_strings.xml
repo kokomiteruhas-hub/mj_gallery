@@ -4,7 +4,6 @@
     <string name="browse_details_unavailable">تعذّرت قراءة بعض التفاصيل.</string>
     <string name="browse_details_section_file">الملف</string>
     <string name="browse_details_section_image">الصورة</string>
-    <string name="browse_details_section_video">الفيديو</string>
     <string name="browse_details_section_dates">التواريخ</string>
     <string name="browse_details_section_camera">الكاميرا</string>
     <string name="browse_details_section_location">الموقع</string>
@@ -53,7 +52,6 @@
     <string name="browse_details_bitrate">معدل البت</string>
     <string name="browse_details_bitrate_mbps">%1$s ميغابت/ث</string>
     <string name="browse_details_bitrate_kbps">%1$s كيلوبت/ث</string>
-    <string name="browse_details_video_codec">ترميز الفيديو</string>
     <string name="browse_details_audio">الصوت</string>
     <string name="browse_details_audio_none">لا يوجد</string>
     <string name="browse_details_audio_tracks">المسارات الصوتية</string>
@@ -62,12 +60,11 @@
     <string name="browse_details_coordinates">الإحداثيات</string>
     <string name="browse_details_location_allow">اسمح بالوصول لعرض الموقع</string>
     <string name="browse_details_location_title">عرض الموقع المحفوظ</string>
-    <string name="browse_details_location_message">يُخفي Android الموقع المحفوظ في الصور والفيديوهات إلى أن تسمح بالوصول إليه. لا يُستخدم موقعك الحالي.</string>
+    <string name="browse_details_location_message">يُخفي Android الموقع المحفوظ في الصور إلى أن تسمح بالوصول إليه. لا يُستخدم موقعك الحالي.</string>
     <string name="browse_album_details_section_album">الألبوم</string>
     <string name="browse_album_details_section_contents">المحتوى</string>
     <string name="browse_album_details_items">العناصر</string>
     <string name="browse_album_details_photos">الصور</string>
-    <string name="browse_album_details_videos">الفيديوهات</string>
     <string name="browse_album_details_total_size">الحجم الإجمالي</string>
     <string name="browse_album_details_date_range">الفترة الزمنية</string>
     <string name="browse_album_details_date_range_value">%1$s – %2$s</string>

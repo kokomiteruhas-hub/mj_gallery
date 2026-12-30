@@ -4,7 +4,6 @@
     <string name="browse_details_unavailable">Some details couldn’t be read.</string>
     <string name="browse_details_section_file">File</string>
     <string name="browse_details_section_image">Image</string>
-    <string name="browse_details_section_video">Video</string>
     <string name="browse_details_section_dates">Dates</string>
     <string name="browse_details_section_camera">Camera</string>
     <string name="browse_details_section_location">Location</string>
@@ -49,7 +48,6 @@
     <string name="browse_details_bitrate">Bitrate</string>
     <string name="browse_details_bitrate_mbps">%1$s Mbps</string>
     <string name="browse_details_bitrate_kbps">%1$s kbps</string>
-    <string name="browse_details_video_codec">Video codec</string>
     <string name="browse_details_audio">Audio</string>
     <string name="browse_details_audio_none">None</string>
     <string name="browse_details_audio_tracks">Audio tracks</string>
@@ -58,12 +56,11 @@
     <string name="browse_details_coordinates">Coordinates</string>
     <string name="browse_details_location_allow">Allow access to show location</string>
     <string name="browse_details_location_title">Show saved location</string>
-    <string name="browse_details_location_message">Android hides the location saved in photos and videos until you allow access. Your current location is not used.</string>
+    <string name="browse_details_location_message">Android hides the location saved in photos until you allow access. Your current location is not used.</string>
     <string name="browse_album_details_section_album">Album</string>
     <string name="browse_album_details_section_contents">Contents</string>
     <string name="browse_album_details_items">Items</string>
     <string name="browse_album_details_photos">Photos</string>
-    <string name="browse_album_details_videos">Videos</string>
     <string name="browse_album_details_total_size">Total size</string>
     <string name="browse_album_details_date_range">Date range</string>
     <string name="browse_album_details_date_range_value">%1$s – %2$s</string>

@@ -59,7 +59,6 @@
     <string name="memories_story_counter">%1$s / %2$s</string>
     <string name="memories_story_date_time">%1$s · %2$s</string>
     <string name="memories_story_photo">صورة، %1$s</string>
-    <string name="memories_story_video">فيديو، %1$s</string>
     <string name="memories_story_animation">GIF، %1$s</string>
     <string name="memories_story_end_title">نهاية هذه الذكرى</string>
     <string name="memories_story_end_day_title">نهاية هذا اليوم</string>

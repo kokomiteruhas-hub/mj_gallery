@@ -110,7 +110,7 @@ class BrowseScreenTest {
     fun horizontalHingeKeepsHeaderCompactAndPermissionActionsTouchSafe() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         val content = mutableStateOf<BrowseContent<String>>(
-            BrowseContent.PermissionRequired(MjPermissionScope.IMAGES_AND_VIDEOS),
+            BrowseContent.PermissionRequired(MjPermissionScope.IMAGES),
         )
         compose.setContent {
             MjGalleryTheme {

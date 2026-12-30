@@ -133,7 +133,6 @@ class EditImportInstalledTest {
         val entry = listOf(EditIntentActivity::class.java.name)
         assertEquals(entry, ours(edit(EditImportFixtures.uri(EditImportFixtures.PHOTO), "image/jpeg")))
         assertEquals(entry, ours(edit(EditImportFixtures.uri(EditImportFixtures.PHOTO), null)))
-        assertEquals(entry, ours(edit(EditImportFixtures.uri(EditImportFixtures.CLIP), null)))
     }
 
     @Test fun anImportedPhotoIsEditedAndSavedAsACopyWithItsOwnCaptureDateAndASafeName() {
@@ -170,25 +169,6 @@ class EditImportInstalledTest {
             assertEquals("hidden_edited.gif", column(output, MediaStore.MediaColumns.DISPLAY_NAME))
             val bytes = resolver.openInputStream(output)!!.use { it.readBytes() }
             assertTrue(bytes.size < EditImportFixtures.gif(4).size)
-        }
-        assertInboxEmptied()
-    }
-
-    @Test fun anImportedVideoIsTrimmedAndSavedAsACopy() {
-        launch(EditImportFixtures.CLIP, "video/mp4").use { call ->
-            compose.waitUntil(40_000) { present("editor-trim-end-slider") }
-            compose.onNodeWithTag("editor-trim-end-slider").performScrollTo()
-                .performSemanticsAction(SemanticsActions.SetProgress) { it(2_000f) }
-            compose.waitUntil(5_000) { compose.onAllNodes(hasTestTag("editor-save") and isEnabled()).fetchSemanticsNodes().isNotEmpty() }
-            compose.onNodeWithTag("editor-save").performClick()
-            saveAsCopyOnly()
-            val output = saved(call)
-            assertEquals(listOf("video", "media"), output.pathSegments.drop(1).take(2))
-            assertEquals("MJ_import_edited.mp4", column(output, MediaStore.MediaColumns.DISPLAY_NAME))
-            val duration = MediaMetadataRetriever().run {
-                try { setDataSource(context, output); extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLong() } finally { release() }
-            }
-            assertTrue("$duration", duration != null && duration in 1_500L..2_500L)
         }
         assertInboxEmptied()
     }

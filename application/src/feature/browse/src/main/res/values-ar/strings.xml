@@ -8,7 +8,7 @@
     <string name="browse_folder_stale_refresh_failed">يتم عرض محتوى المجلد المحفوظ. فشل التحديث.</string>
     <string name="browse_folders_loading">جارٍ تحميل المجلدات.</string>
     <string name="browse_folders_empty">لا توجد مجلدات متاحة</string>
-    <string name="browse_folders_empty_message">لا توجد هنا صور أو فيديوهات متاحة ذات مجلد معروف.</string>
+    <string name="browse_folders_empty_message">لا توجد هنا صور متاحة ذات مجلد معروف.</string>
     <string name="browse_folders_unavailable">تعذر التحقق من المجلدات. حاول مجددًا أو ارجع.</string>
     <string name="browse_folder_description">المجلد %1$s، %2$s، %3$s</string>
     <string name="browse_folder_external_volume">خارجي (%1$s)</string>
@@ -29,9 +29,9 @@
     <string name="browse_sort_group">الفرز والتجميع</string>
     <string name="browse_favorites">المفضلة</string>
     <string name="browse_empty_library_title">لا توجد وسائط يمكن الوصول إليها</string>
-    <string name="browse_empty_library_message">لا توجد صور أو فيديوهات يمكن الوصول إليها.</string>
+    <string name="browse_empty_library_message">لا توجد صور يمكن الوصول إليها.</string>
     <string name="browse_empty_selection_title">المجموعة المحددة فارغة</string>
-    <string name="browse_empty_selection_message">غيّر الوصول إلى الصور والفيديوهات لاختيار وسائط لهذه المكتبة.</string>
+    <string name="browse_empty_selection_message">غيّر الوصول إلى الصور لاختيار وسائط لهذه المكتبة.</string>
     <string name="browse_empty_search_title">لا توجد أسماء مطابقة</string>
     <string name="browse_empty_search_message">جرّب اسم ملف أو ألبوم أو مجلد آخر.</string>
     <string name="browse_empty_trash_title">المهملات فارغة</string>
@@ -53,7 +53,6 @@
     <string name="browse_timeline_page_unavailable">تعذر تحميل المخطط الزمني المنشور.</string>
     <string name="browse_timeline_retry_more">إعادة محاولة تحميل المزيد</string>
     <string name="browse_timeline_preview_unavailable">المعاينة غير متاحة</string>
-    <string name="browse_timeline_video_description">%1$s، فيديو</string>
     <string name="browse_timeline_gif_description">%1$s، GIF</string>
     <string name="browse_media_photo">صورة</string>
     <string name="browse_media_detail">%1$s، %2$s</string>
@@ -80,7 +79,7 @@
     <string name="browse_albums_change_access">وصول محدد أو محدود. إدارة الوصول.</string>
     <string name="browse_albums_retry">إعادة محاولة تحديث الألبومات</string>
     <string name="browse_albums_empty_title">لا توجد ألبومات</string>
-    <string name="browse_albums_empty_message">لا توجد صور أو فيديوهات يمكن الوصول إليها داخل ألبوم فعلي.</string>
+    <string name="browse_albums_empty_message">لا توجد صور يمكن الوصول إليها داخل ألبوم فعلي.</string>
     <string name="browse_albums_unavailable">تعذر التحقق من الألبومات الحالية. لا تظهر أي مجموعة قديمة.</string>
     <string name="browse_albums_page_unavailable">تعذر تحميل الألبومات. لا تظهر أي مجموعة لم يتم التحقق منها.</string>
     <string name="browse_album_description">الألبوم %1$s، %2$s، %3$s</string>
@@ -106,7 +105,6 @@
     <string name="browse_album_retry">إعادة محاولة هذا الألبوم</string>
     <string name="browse_album_loading">جار تحميل الألبوم.</string>
     <string name="browse_album_empty_title">الألبوم فارغ</string>
-    <string name="browse_album_empty_message">لا توجد صور أو فيديوهات يمكن الوصول إليها في هذا الألبوم المحدد.</string>
     <string name="browse_album_unavailable">تعذر التحقق من هذا الألبوم المحدد. لا تظهر أي وسائط قديمة.</string>
     <string name="browse_album_page_unavailable">تعذر تحميل هذا الألبوم المحدد. لا تظهر أي وسائط لم يتم التحقق منها.</string>
     <string name="browse_selection_clear">إلغاء التحديد</string>
@@ -170,10 +168,10 @@
     <string name="browse_sort_smallest_first">الأصغر أولًا</string>
     <string name="browse_search_field_hint">ابحث بالاسم</string>
     <string name="browse_search_start_title">ابحث في مكتبتك</string>
-    <string name="browse_search_start_message">اعثر على الصور والفيديوهات والألبومات والمجلدات بالاسم.</string>
+    <string name="browse_search_start_message">اعثر على الصور والألبومات والمجلدات بالاسم.</string>
     <string name="browse_search_section_albums">الألبومات</string>
     <string name="browse_search_section_folders">المجلدات</string>
-    <string name="browse_search_section_media">الصور والفيديوهات</string>
+    <string name="browse_search_section_media">الصور</string>
     <string name="browse_search_show_all">عرض الكل (%1$s)</string>
     <string name="browse_search_show_fewer">عرض أقل</string>
     <string name="browse_search_unavailable">تعذّر تحميل نتائج البحث.</string>

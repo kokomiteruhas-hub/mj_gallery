@@ -41,8 +41,6 @@ class PickImageInstalledTest {
     private val device = UiDevice.getInstance(instrumentation)
     private val token = "MJPick${System.nanoTime()}"
     private val imageName = "$token.png"
-    private val videoName = "$token.mp4"
-    private val clip = File(context.cacheDir, videoName)
     private val created = mutableListOf<Uri>()
     private lateinit var image: Uri
 
@@ -57,14 +55,10 @@ class PickImageInstalledTest {
             try { bitmap.eraseColor(0xFF2E7D32.toInt()); check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output)) }
             finally { bitmap.recycle() }
         }
-        createViewerTestVideo(clip)
-        insert(MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), videoName, "video/mp4",
-            "Movies/$token-clips/") { output -> clip.inputStream().use { it.copyTo(output) } }
     }
 
     @After fun clean() {
         created.forEach { runCatching { resolver.delete(it, null, null) } }
-        clip.delete()
     }
 
     @Test fun tappingAnImageInTheTimelineReturnsItsContentUri() {
@@ -102,25 +96,6 @@ class PickImageInstalledTest {
                 "The Close action was not shown"
             }.click()
             assertCancelled(scenario)
-        }
-    }
-
-    @Test fun aVideoTapDoesNothingAndALongPressSelectsNothing() {
-        launch().use { scenario ->
-            title()
-            tile(videoName).click()
-            device.waitForIdle()
-            title()
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
-            tile(videoName).longClick()
-            device.waitForIdle()
-            assertFalse("A long press started a selection", device.wait(Until.hasObject(By.text(
-                context.resources.getQuantityString(BrowseR.plurals.browse_selection_count, 1, "1"))), 1_500))
-            title()
-            listOf(DesignR.string.design_settings, BrowseR.string.browse_share, BrowseR.string.browse_trash).forEach {
-                assertFalse("The picker offered '${label(it)}'", device.hasObject(By.desc(label(it))))
-            }
-            assertEquals(Lifecycle.State.RESUMED, scenario.state)
         }
     }
 

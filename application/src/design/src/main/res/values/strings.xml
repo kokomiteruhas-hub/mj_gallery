@@ -12,9 +12,9 @@
     <string name="design_loading_indeterminate">Working…</string>
     <string name="design_loading_cancel">Cancel</string>
     <string name="design_empty_action">Review access</string>
-    <string name="design_permission_title">Photo and video access needed</string>
+    <string name="design_permission_title">Photo access needed</string>
     <string name="design_permission_images">Allow image access to show the images you choose.</string>
-    <string name="design_permission_action">Change photo and video access</string>
+    <string name="design_permission_action">Change photo access</string>
     <string name="design_error_title">Couldn’t load this view</string>
     <string name="design_retry">Try again</string>
     <string name="design_more_options">More options</string>

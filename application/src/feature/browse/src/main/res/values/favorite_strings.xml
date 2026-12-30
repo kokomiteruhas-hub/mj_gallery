@@ -5,7 +5,7 @@
     <string name="browse_favorites_view">View</string>
     <string name="browse_favorites_failed">Couldn\'t update favorites. Try again.</string>
     <string name="browse_favorites_empty_title">No favorites yet</string>
-    <string name="browse_favorites_empty_message">Photos and videos you add to favorites appear here.</string>
+    <string name="browse_favorites_empty_message">Photos you add to favorites appear here.</string>
     <string name="browse_favorites_unavailable">Couldn\'t load favorites.</string>
     <plurals name="browse_favorites_count">
         <item quantity="one">%1$s favorite</item>

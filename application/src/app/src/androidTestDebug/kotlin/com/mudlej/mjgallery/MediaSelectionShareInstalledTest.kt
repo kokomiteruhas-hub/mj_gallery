@@ -16,44 +16,11 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MediaSelectionShareInstalledTest {
-    @Test fun timelineSelectionRotationMixedSharingAndViewerSharing() {
-        InstalledShellScenarioFixture.launch().use { fixture ->
-            val ui = fixture.ui
-            val context = ui.instrumentation.targetContext
-            val resolver = context.contentResolver
-            val sources = seed(fixture, video = true)
-            try {
-                ui.clickSelectableText("Timeline")
-                item(fixture, sources[1], true)
-                item(fixture, sources[0], false).longClick()
-                ui.waitForText("1 selected")
-                assertFalse(ui.device.hasObject(By.desc("Main destinations")))
-                item(fixture, sources[1], true).click()
-                ui.waitForText("2 selected")
-                fixture.activity.recreate()
-                ui.waitForText("2 selected")
-                share(fixture, "Received 2 */* read-only", sources)
-                ui.waitForText("2 selected")
-                ui.device.pressBack()
-                ui.waitForRootNavigation()
-                assertFalse(ui.device.hasObject(By.text("2 selected")))
-                item(fixture, sources[0], false).click()
-                assertTrue(ui.device.wait(Until.hasObject(By.res("media-viewer")), 5000))
-                share(fixture, "Received 1 image/png read-only", listOf(sources[0]))
-                assertTrue(ui.device.wait(Until.hasObject(By.res("media-viewer")), 5000))
-                ui.device.pressBack()
-                ui.waitForRootNavigation()
-            } finally {
-                resolver.delete(sources[0], null, null)
-                resolver.delete(sources[1], null, null)
-            }
-        }
-    }
 
     @Test fun albumAndFolderSelectionClearBeforeBackAndTrackDeletedItems() {
         InstalledShellScenarioFixture.launch().use { fixture ->
             val ui = fixture.ui
-            val sources = seed(fixture, video = false)
+            val sources = seed(fixture)
             val remaining = sources.toMutableSet()
             val resolver = ui.instrumentation.targetContext.contentResolver
             val name = requireNotNull(resolver.query(sources[0], arrayOf(MediaStore.MediaColumns.RELATIVE_PATH), null, null, null)).use {
@@ -90,43 +57,12 @@ class MediaSelectionShareInstalledTest {
         }
     }
 
-    @Test fun withVideoCleaningOffVideosGoAsOriginals() {
-        InstalledShellScenarioFixture.launch().use { fixture ->
-            val ui = fixture.ui
-            val resolver = ui.instrumentation.targetContext.contentResolver
-            val sources = seed(fixture, video = true, exif = true)
-            try {
-                ui.clickSelectableText("Timeline")
-                item(fixture, sources[1], true).longClick()
-                ui.waitForText("1 selected")
-                shareButton(fixture).click()
-                val alone = receive(fixture)
-                assertEquals("Received 1 video/mp4 read-only", alone.first())
-                assertEquals(MediaStore.AUTHORITY, alone.filter { it.startsWith("content://") }.map(Uri::parse).single().authority)
-                ui.device.pressBack()
-                ui.waitForText("1 selected")
-                item(fixture, sources[0], false).click()
-                ui.waitForText("2 selected")
-                shareButton(fixture).click()
-                assertTrue(ui.device.wait(Until.hasObject(By.textContains("Videos keep their metadata; change this in Settings.")), 5000))
-                ui.waitForText("Without metadata").click()
-                val mixed = receive(fixture)
-                assertEquals("Received 2 */* read-only", mixed.first())
-                val authorities = mixed.filter { it.startsWith("content://") }.map { Uri.parse(it).authority }
-                assertEquals(2, authorities.size)
-                assertEquals(1, authorities.count { it == MediaStore.AUTHORITY })
-                assertEquals(1, authorities.count { it?.endsWith(".privateshare") == true })
-                ui.device.pressBack()
-                ui.waitForText("2 selected")
-            } finally { sources.forEach { resolver.delete(it, null, null) } }
-        }
-    }
 
     @Test fun rememberedWithoutMetadataSharesCopiesAndAsksForAFormatItCannotClean() {
         InstalledShellScenarioFixture.launch().use { fixture ->
             val ui = fixture.ui
             val resolver = ui.instrumentation.targetContext.contentResolver
-            val sources = seed(fixture, video = false, exif = true) + bitmapFile(fixture)
+            val sources = seed(fixture, exif = true) + bitmapFile(fixture)
             try {
                 ui.clickSelectableText("Timeline")
                 item(fixture, sources[0], false).longClick()
@@ -252,7 +188,7 @@ class MediaSelectionShareInstalledTest {
         error("Fixture item was not reachable: $selector")
     }
 
-    private fun seed(fixture: InstalledShellScenarioFixture, video: Boolean, exif: Boolean = false): List<Uri> {
+    private fun seed(fixture: InstalledShellScenarioFixture, exif: Boolean = false): List<Uri> {
         val ui = fixture.ui
         val context = ui.instrumentation.targetContext
         if (Build.VERSION.SDK_INT >= 33) {
@@ -265,23 +201,15 @@ class MediaSelectionShareInstalledTest {
         val sources = mutableListOf<Uri>()
         try {
             repeat(2) { i ->
-                val isVideo = video && i == 1
-                val uri = requireNotNull(resolver.insert(if (isVideo) MediaStore.Video.Media.getContentUri("external_primary")
-                    else MediaStore.Images.Media.getContentUri("external_primary"), ContentValues().apply {
-                    put(MediaStore.MediaColumns.DISPLAY_NAME, "$token-$i.${if (isVideo) "mp4" else if (exif) "jpg" else "png"}")
+                val uri = requireNotNull(resolver.insert(MediaStore.Images.Media.getContentUri("external_primary"), ContentValues().apply {
+                    put(MediaStore.MediaColumns.DISPLAY_NAME, "$token-$i.${if (exif) "jpg" else "png"}")
                     put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/$token/")
-                    put(MediaStore.MediaColumns.MIME_TYPE, if (isVideo) "video/mp4" else if (exif) "image/jpeg" else "image/png")
+                    put(MediaStore.MediaColumns.MIME_TYPE, if (exif) "image/jpeg" else "image/png")
                     put(MediaStore.MediaColumns.DATE_TAKEN, System.currentTimeMillis() + 86_400_000 + i * 60_000)
                     put(MediaStore.MediaColumns.IS_PENDING, 1)
                 }))
                 sources += uri
-                if (isVideo) {
-                    val file = File(context.cacheDir, "$token.mp4")
-                    try {
-                        createViewerTestVideo(file)
-                        resolver.openOutputStream(uri).use { output -> file.inputStream().use { it.copyTo(requireNotNull(output)) } }
-                    } finally { file.delete() }
-                } else if (exif) {
+                if (exif) {
                     val file = File(context.cacheDir, "$token.jpg")
                     try {
                         val bitmap = Bitmap.createBitmap(160, 120, Bitmap.Config.ARGB_8888).apply { eraseColor(0xff2979cc.toInt()) }

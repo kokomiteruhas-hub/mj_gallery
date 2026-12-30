@@ -2,7 +2,6 @@
 <resources>
     <string name="viewer_close">إغلاق العارض</string>
     <string name="viewer_loading">جارٍ تحميل الصورة. يمكنك الرجوع في أي وقت.</string>
-    <string name="viewer_poster_unavailable">معاينة الفيديو غير متاحة. لا يزال بإمكانك محاولة التشغيل.</string>
     <string name="viewer_load_failed">تعذر تحميل هذه الوسائط. قد تكون غير متاحة أو غير مدعومة.</string>
     <string name="viewer_unavailable">لم يعد هذا العنصر متاحًا. ربما نُقل أو حُذف بواسطة تطبيق آخر.</string>
     <string name="viewer_load_failed_title">تعذر عرض هذا العنصر</string>
@@ -40,7 +39,6 @@
     <string name="viewer_show_controls">إظهار عناصر التحكم</string>
     <string name="viewer_hide_controls">إخفاء عناصر التحكم</string>
     <string name="viewer_image_description">صورة، %1$s، %2$d من %3$d</string>
-    <string name="viewer_video_description">فيديو، %1$s، %2$d من %3$d، %4$s، %5$s</string>
     <string name="viewer_duration_unknown">المدة غير معروفة</string>
     <string name="viewer_playing">قيد التشغيل</string>
     <string name="viewer_paused">متوقف مؤقتًا</string>

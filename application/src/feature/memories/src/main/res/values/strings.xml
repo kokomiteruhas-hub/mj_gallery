@@ -43,7 +43,6 @@
     <string name="memories_story_counter">%1$s / %2$s</string>
     <string name="memories_story_date_time">%1$s · %2$s</string>
     <string name="memories_story_photo">Photo, %1$s</string>
-    <string name="memories_story_video">Video, %1$s</string>
     <string name="memories_story_animation">GIF, %1$s</string>
     <string name="memories_story_end_title">End of this memory</string>
     <string name="memories_story_end_day_title">End of this day</string>

@@ -98,8 +98,6 @@ class ReusableStateSurfacesTest {
         val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
         val messages = mapOf(
             MjPermissionScope.IMAGES to resources.getString(com.mudlej.mjgallery.design.R.string.design_permission_images),
-            MjPermissionScope.VIDEOS to resources.getString(com.mudlej.mjgallery.design.R.string.design_permission_videos),
-            MjPermissionScope.IMAGES_AND_VIDEOS to resources.getString(com.mudlej.mjgallery.design.R.string.design_permission_both),
         )
         compose.setContent {
             MjGalleryTheme {

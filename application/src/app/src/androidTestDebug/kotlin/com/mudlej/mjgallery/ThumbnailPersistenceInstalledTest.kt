@@ -66,20 +66,19 @@ class ThumbnailPersistenceInstalledTest {
                 assertNotEquals("Verification must run in a fresh process", Process.myPid().toString(), lines.first())
                 uris += lines.drop(1).map(Uri::parse)
             } else {
-                for (video in listOf(false, true)) {
-                    val file = File(context.cacheDir, "mj-thumbnail-${System.nanoTime()}.${if (video) "mp4" else "png"}")
+                run {
+                    val file = File(context.cacheDir, "mj-thumbnail-${System.nanoTime()}.png")
                     try {
-                        if (video) createViewerTestVideo(file) else {
+                        run {
                             val bitmap = Bitmap.createBitmap(384, 192, Bitmap.Config.ARGB_8888)
                             bitmap.eraseColor(android.graphics.Color.GREEN)
                             file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
                             bitmap.recycle()
                         }
-                        val uri = checkNotNull(resolver.insert(if (video) MediaStore.Video.Media.getContentUri("external_primary")
-                            else MediaStore.Images.Media.getContentUri("external_primary"), ContentValues().apply {
+                        val uri = checkNotNull(resolver.insert(MediaStore.Images.Media.getContentUri("external_primary"), ContentValues().apply {
                             put(MediaStore.MediaColumns.DISPLAY_NAME, file.name)
-                            put(MediaStore.MediaColumns.MIME_TYPE, if (video) "video/mp4" else "image/png")
-                            put(MediaStore.MediaColumns.RELATIVE_PATH, if (video) "Movies/MJThumbnailPersistence/" else "Pictures/MJThumbnailPersistence/")
+                            put(MediaStore.MediaColumns.MIME_TYPE, "image/png")
+                            put(MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/MJThumbnailPersistence/")
                             put(MediaStore.MediaColumns.IS_PENDING, 1)
                         }))
                         uris += uri

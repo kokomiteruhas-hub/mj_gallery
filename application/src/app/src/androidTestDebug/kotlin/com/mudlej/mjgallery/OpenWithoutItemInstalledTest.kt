@@ -45,7 +45,6 @@ class OpenWithoutItemInstalledTest {
     private val resolver = context.contentResolver
     private val token = "OpenWithoutItem${System.nanoTime()}"
     private val created = mutableListOf<Uri>()
-    private val clip = File(context.cacheDir, "$token.mp4")
 
     @Before fun grant() {
         val permissions = if (Build.VERSION.SDK_INT >= 33) {
@@ -59,7 +58,6 @@ class OpenWithoutItemInstalledTest {
     @After fun clean() {
         finishAll()
         created.forEach { runCatching { resolver.delete(it, null, null) } }
-        clip.delete()
     }
 
     @Test fun cameraReviewsOpenTheNewestItem() {
@@ -69,30 +67,19 @@ class OpenWithoutItemInstalledTest {
             assertTrue("$action must open the newest photo", await { shownItem() == photo })
             finishAll()
         }
-        val video = key(video(), MediaKind.VIDEO)
         open("com.android.camera.action.REVIEW")
-        assertTrue("The newest item can be a video", await { shownItem() == video })
     }
 
     @Test fun androidOffersTheGalleryWhenNoItemIsNamed() {
         val browser = Intent(Intent.ACTION_VIEW).addCategory(Intent.CATEGORY_BROWSABLE)
         val requests = listOf(MediaStore.ACTION_REVIEW, MediaStore.ACTION_REVIEW_SECURE, "com.android.camera.action.REVIEW", Intent.ACTION_VIEW)
             .map(::Intent) + browser
-        for (request in requests) for (type in listOf("image/jpeg", "image/*", "video/mp4")) {
+        for (request in requests) for (type in listOf("image/jpeg", "image/*")) {
             val offered = context.packageManager
                 .queryIntentActivities(request.setType(type).setPackage(context.packageName), PackageManager.MATCH_DEFAULT_ONLY)
                 .map { it.activityInfo.name }
             assertEquals("$request", listOf(OpenIntentActivity::class.java.name), offered)
         }
-    }
-
-    @Test fun aNewestVideoPlaysWhenTheCameraSaysImage() {
-        assumeTrue(Build.VERSION.SDK_INT >= 31)
-        video()
-        withoutMediaManagement()
-        open("com.android.camera.action.REVIEW")
-        assertTrue("The video must have a play button",
-            device.wait(Until.hasObject(By.desc(context.getString(R.string.mj_outside_play))), 10_000))
     }
 
     @Test fun recreatingKeepsThePhotoOnScreenWhenANewerOneArrives() {
@@ -198,11 +185,6 @@ class OpenWithoutItemInstalledTest {
             val image = Bitmap.createBitmap(60, 40, Bitmap.Config.ARGB_8888)
             try { image.eraseColor(0xFF3366CC.toInt()); check(image.compress(Bitmap.CompressFormat.JPEG, 90, output)) } finally { image.recycle() }
         }
-    }
-
-    private fun video(): Uri = publish(MediaStore.Video.Media.getContentUri("external_primary"), "$token.mp4", "video/mp4", "DCIM/Camera/") { uri ->
-        createViewerTestVideo(clip)
-        resolver.openOutputStream(uri)!!.use { output -> clip.inputStream().use { it.copyTo(output) } }
     }
 
     private fun publish(collection: Uri, name: String, mime: String, folder: String, write: (Uri) -> Unit): Uri {

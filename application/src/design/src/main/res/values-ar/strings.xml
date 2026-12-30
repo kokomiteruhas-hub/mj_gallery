@@ -11,9 +11,9 @@
     <string name="design_loading_indeterminate">جار العمل…</string>
     <string name="design_loading_cancel">إلغاء</string>
     <string name="design_empty_action">مراجعة الوصول</string>
-    <string name="design_permission_title">يلزم الوصول إلى الصور والفيديوهات</string>
+    <string name="design_permission_title">يلزم الوصول إلى الصور</string>
     <string name="design_permission_images">اسمح بالوصول إلى الصور لعرض الصور التي تختارها.</string>
-    <string name="design_permission_action">تغيير الوصول إلى الصور والفيديوهات</string>
+    <string name="design_permission_action">تغيير الوصول إلى الصور</string>
     <string name="design_error_title">تعذر تحميل هذا العرض</string>
     <string name="design_retry">إعادة المحاولة</string>
     <string name="design_more_options">خيارات إضافية</string>

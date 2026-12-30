@@ -10,80 +10,6 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MediaTransferInstalledTest {
-    @Test fun videoMovesBetweenAlbumsAndFoldersOutsideMediaRoots() {
-        InstalledShellScenarioFixture.launch().use { fixture ->
-            val files = TransferTestFiles(fixture)
-            val clip = File(fixture.ui.instrumentation.targetContext.cacheDir, "${files.token}.mp4")
-            try {
-                createViewerTestVideo(clip)
-                val name = "${files.token}.mp4"
-                val downloads = "Download/${files.destinationName}/"
-                val archiveName = "${files.token}Archive"
-                val documents = "Documents/$archiveName/"
-                val customName = "${files.token}Custom"
-                val custom = "MJTransfers/$customName/"
-                val customSeed = files.seedBytes(files.sourcePath, "${files.token}-custom-seed.mp4", "video/mp4") { output ->
-                    clip.inputStream().use { it.copyTo(output) }
-                }
-                files.externalCopy(customSeed, "${files.token}-custom.mp4", custom)
-                files.seed(files.sourcePath, "${files.token}-keep.png", 0xff223344.toInt())
-                files.seed(downloads, "${files.token}-download.png", 0xff445566.toInt())
-                files.seed(documents, "${files.token}-document.png", 0xff667788.toInt())
-                val seed = files.seedBytes(files.sourcePath, "${files.token}-seed.mp4", "video/mp4") { output ->
-                    clip.inputStream().use { it.copyTo(output) }
-                }
-                val source = files.externalCopy(seed, name)
-                val original = files.hash(source)
-                fixture.ui.clickSelectableText("Albums")
-                reveal(fixture, files.sourceName).click()
-                tile(fixture, name).longClick()
-                fixture.ui.waitForText("1 selected")
-                action(fixture, "Move")
-                fixture.ui.device.pressBack()
-                fixture.ui.clickSelectableText("Folders")
-                seekFolder(fixture, "Download").click()
-                seekFolder(fixture, files.destinationName).click()
-                awaitSubmit(fixture, enabled = true)
-                fixture.ui.shell("screencap -p /data/local/tmp/mj-unrestricted-move-enabled.png")
-                submit(fixture)
-                assertEquals(source, files.awaitRows(downloads, 2).single { it.name == name }.uri)
-                assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
-                assertEquals(original, files.hash(source))
-
-                tile(fixture, name).longClick()
-                fixture.ui.waitForText("1 selected")
-                action(fixture, "Move")
-                fixture.ui.device.pressBack()
-                fixture.ui.waitForText("Download")
-                fixture.ui.device.pressBack()
-                fixture.ui.clickSelectableText("Albums")
-                reveal(fixture, archiveName).click()
-                submit(fixture)
-                assertEquals(source, files.awaitRows(documents, 2).single { it.name == name }.uri)
-                assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
-                tile(fixture, name).longClick()
-                fixture.ui.waitForText("1 selected")
-                action(fixture, "Move")
-                fixture.ui.device.pressBack()
-                seekAlbum(fixture, customName).click()
-                submit(fixture)
-                assertEquals(source, files.awaitRows(custom, 2).single { it.name == name }.uri)
-                assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
-                tile(fixture, name).longClick()
-                fixture.ui.waitForText("1 selected")
-                action(fixture, "Move")
-                fixture.ui.device.pressBack()
-                seekAlbum(fixture, files.sourceName).click()
-                submit(fixture)
-                assertEquals(source, files.awaitRows(files.sourcePath, 2).single { it.name == name }.uri)
-                assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
-                assertEquals(original, files.hash(source))
-                assertEquals(1, files.rows(downloads).size)
-                assertEquals(1, files.rows(documents).size)
-                assertEquals(1, files.rows(custom).size)
-            } finally { files.close(); clip.delete() }
-        }
-    }
     @Test fun arabicNewFolderAndLargeTextKeepTheDestinationActionReachable() {
         InstalledShellScenarioFixture.launch().use { fixture ->
             val files = TransferTestFiles(fixture)
@@ -174,35 +100,6 @@ class MediaTransferInstalledTest {
                 assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
                 assertTrue(files.rows(files.sourcePath).isEmpty())
             } finally { files.close() }
-        }
-    }
-    @Test fun copiesGifAndVideoWithoutChangingTheirBytes() {
-        InstalledShellScenarioFixture.launch().use { fixture ->
-            val files = TransferTestFiles(fixture)
-            val clip = File(fixture.ui.instrumentation.targetContext.cacheDir, "${files.token}.mp4")
-            try {
-                createViewerTestVideo(clip)
-                val gifName = "${files.token}.gif"
-                val videoName = "${files.token}.mp4"
-                val gif = files.seedBytes(files.sourcePath, gifName, "image/gif") { it.write(createViewerTestGif(true)) }
-                val video = files.seedBytes(files.sourcePath, videoName, "video/mp4") { output -> clip.inputStream().use { it.copyTo(output) } }
-                val hashes = mapOf(gifName to files.hash(gif), videoName to files.hash(video))
-                fixture.ui.clickSelectableText("Albums")
-                fixture.ui.waitForText(files.sourceName).click()
-                tile(fixture, gifName).longClick()
-                fixture.ui.waitForText("1 selected")
-                tile(fixture, videoName).click()
-                fixture.ui.waitForText("2 selected")
-                action(fixture, "Copy")
-                choosePictures(fixture)
-                fixture.ui.waitForText("New folder").click()
-                fixture.ui.device.wait(Until.findObject(By.res("transfer-folder-name")), 3000)!!.text = files.destinationName
-                fixture.ui.waitForText("Create").click()
-                submit(fixture)
-                val copied = files.awaitRows(files.destinationPath, 2)
-                copied.forEach { assertEquals(hashes.getValue(it.name), files.hash(it.uri)) }
-                assertTrue(fixture.ui.device.wait(Until.gone(By.res("transfer-bar")), 8000))
-            } finally { files.close(); clip.delete() }
         }
     }
     @Test fun copyToNewFolderSurvivesRotationAndKeepsOriginalBytes() {

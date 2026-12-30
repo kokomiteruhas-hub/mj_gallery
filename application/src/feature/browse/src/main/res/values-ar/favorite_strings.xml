@@ -5,7 +5,7 @@
     <string name="browse_favorites_view">عرض</string>
     <string name="browse_favorites_failed">تعذّر تحديث المفضلة. حاول مرة أخرى.</string>
     <string name="browse_favorites_empty_title">لا توجد عناصر مفضلة بعد</string>
-    <string name="browse_favorites_empty_message">تظهر هنا الصور والفيديوهات التي تضيفها إلى المفضلة.</string>
+    <string name="browse_favorites_empty_message">تظهر هنا الصور التي تضيفها إلى المفضلة.</string>
     <string name="browse_favorites_unavailable">تعذّر تحميل المفضلة.</string>
     <plurals name="browse_favorites_count">
         <item quantity="zero">%1$s عنصر مفضل</item>

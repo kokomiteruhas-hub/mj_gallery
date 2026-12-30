@@ -110,5 +110,4 @@
     </plurals>
     <string name="browse_trash_next_any_time">Android may delete some items at any time</string>
     <string name="browse_mutation_review_size">Total size: %1$s</string>
-    <string name="browse_trash_video_duration">%1$s, duration %2$s</string>
 </resources>
