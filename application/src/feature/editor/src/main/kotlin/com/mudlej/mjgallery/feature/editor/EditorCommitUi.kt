@@ -53,7 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import com.mudlej.mjgallery.design.ltrIsolated
 import com.mudlej.mjgallery.domain.media.EditMetadataPolicy
 import com.mudlej.mjgallery.library.EditCommitFailure
 import com.mudlej.mjgallery.library.EditCommitMode
@@ -219,7 +218,7 @@ private fun EditorCommitSheet(facts: SaveFacts, actions: CommitActions) {
                 Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(warning.text(), facts.named(warning, LocalResources.current.configuration.locales[0])),
+                        Text(stringResource(warning.text(), named(warning, LocalResources.current.configuration.locales[0])),
                             Modifier.testTag("editor-warning-${warning.name}"),
                             style = MaterialTheme.typography.bodyMedium)
                         if (warning == EditWarning.LOCATION_NOT_READABLE) {
@@ -245,7 +244,7 @@ private fun EditorCommitSheet(facts: SaveFacts, actions: CommitActions) {
                 }
             }
             val note = if (copyOnly) stringResource(R.string.editor_copy_only) else facts.replaceDetail(facts.location == ReplaceLocation.DENIED,
-                granted)?.let { stringResource(it, facts.formatName()) }
+                granted)?.let { stringResource(it) }
             if (note != null) {
                 Text(note, Modifier.testTag(if (copyOnly) "editor-copy-only" else "editor-replace-detail"),
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -312,13 +311,8 @@ private fun EditorFailureDialog(stage: EditorCommitStage.Failed, onDismiss: () -
         })
 }
 
-private fun SaveFacts.named(warning: EditWarning, locale: Locale): String = when (warning) {
-    EditWarning.DEPTH_REDUCED -> NumberFormat.getIntegerInstance(locale).format(8)
-    EditWarning.FORMAT_CONVERSION -> formatName()
-    else -> ""
-}
-
-private fun SaveFacts.formatName(): String = ltrIsolated(output?.mimeType.orEmpty().substringAfter('/').uppercase(Locale.ROOT))
+private fun named(warning: EditWarning, locale: Locale): String =
+    if (warning == EditWarning.DEPTH_REDUCED) NumberFormat.getIntegerInstance(locale).format(8) else ""
 
 internal fun EditWarning.text(): Int = when (this) {
     EditWarning.FORMAT_CONVERSION -> R.string.editor_warning_format
